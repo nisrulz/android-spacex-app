@@ -72,7 +72,7 @@ abstract class NetworkModule {
         @Provides
         @Singleton
         internal fun provideLoggingInterceptor(): JSONPrettyPrintHttpLoggingInterceptor {
-            return JSONPrettyPrintHttpLoggingInterceptor()
+            return JSONPrettyPrintHttpLoggingInterceptor(enabled = BuildConfig.DEBUG)
         }
 
         @Provides
