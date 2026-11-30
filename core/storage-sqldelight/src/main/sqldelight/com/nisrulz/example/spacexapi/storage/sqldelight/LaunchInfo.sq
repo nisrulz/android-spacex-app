@@ -3,6 +3,7 @@ CREATE TABLE LaunchInfoEntity (
     id TEXT NOT NULL PRIMARY KEY,
     date_local TEXT NOT NULL,
     details TEXT,
+    extraDataJson TEXT,
     flight_number INTEGER NOT NULL,
     logo TEXT,
     name TEXT NOT NULL,
@@ -53,14 +54,15 @@ SELECT id FROM LaunchInfoEntity WHERE isBookmarked = 1;
 -- Insert or replace a launch
 insertOrReplace:
 INSERT OR REPLACE INTO LaunchInfoEntity
-(id, date_local, details, flight_number, logo, name, success, isBookmarked, position, isInLaunchFeed)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+(id, date_local, details, extraDataJson, flight_number, logo, name, success, isBookmarked, position, isInLaunchFeed)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- Update a launch
 updateLaunch:
 UPDATE LaunchInfoEntity
 SET date_local = ?,
     details = ?,
+    extraDataJson = ?,
     flight_number = ?,
     logo = ?,
     name = ?,

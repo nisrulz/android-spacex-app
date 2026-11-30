@@ -18,7 +18,7 @@ interface LaunchInfoDao {
     @Query("SELECT * from LaunchInfoEntity WHERE isInLaunchFeed = 1 ORDER BY position, id")
     fun getAll(): Flow<List<LaunchInfoEntity>>
 
-    @Query("SELECT date_local, details, flight_number, id, logo, name, success, isBookmarked FROM LaunchInfoEntity WHERE isInLaunchFeed = 1 ORDER BY position, id")
+    @Query("SELECT date_local, details, extraDataJson AS extraData, flight_number, id, logo, name, success, isBookmarked FROM LaunchInfoEntity WHERE isInLaunchFeed = 1 ORDER BY position, id")
     fun getPagedLaunches(): PagingSource<Int, LaunchInfo>
 
     @Query("SELECT COUNT(*) FROM LaunchInfoEntity WHERE isInLaunchFeed = 1")

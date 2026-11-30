@@ -2,13 +2,14 @@ package com.nisrulz.example.spacexapi.storage.sqldelight
 
 import androidx.paging.PagingSource
 import androidx.paging.map
-import app.cash.sqldelight.android.paging3.QueryPagingSource
+import app.cash.sqldelight.paging3.QueryPagingSource
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
+import com.nisrulz.example.spacexapi.storage.sqldelight.LaunchInfoEntity
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toDomainModel
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toEntity
@@ -36,9 +37,39 @@ class SQLDelightLocalDataSource(
             transacter = database,
             context = Dispatchers.IO,
             queryProvider = { limit, offset ->
-                queries.selectPaged(limit = limit.toLong(), offset = offset.toLong())
+                queries.selectPaged(
+                    limit,
+                    offset,
+                    mapper = {
+                        id,
+                        date_local,
+                        details,
+                        extraDataJson,
+                        flight_number,
+                        logo,
+                        name,
+                        success,
+                        isBookmarked,
+                        position,
+                        isInLaunchFeed,
+                        ->
+                    LaunchInfoEntity(
+                        id = id,
+                        date_local = date_local,
+                        details = details,
+                        extraDataJson = extraDataJson,
+                        flight_number = flight_number,
+                        logo = logo,
+                        name = name,
+                        success = success,
+                        isBookmarked = isBookmarked,
+                        position = position,
+                        isInLaunchFeed = isInLaunchFeed,
+                    ).toDomainModel()
+                    },
+                )
             },
-        ).map { it.toDomainModel() }
+        )
     }
 
     override suspend fun getLaunchCount(): Int = queries.selectLaunchCount().executeAsOne().toInt()
@@ -117,6 +148,7 @@ class SQLDelightLocalDataSource(
         queries.updateLaunch(
             date_local = entity.date_local,
             details = entity.details,
+            extraDataJson = entity.extraDataJson,
             flight_number = entity.flight_number,
             logo = entity.logo,
             name = entity.name,
@@ -153,6 +185,7 @@ class SQLDelightLocalDataSource(
             id = entity.id,
             date_local = entity.date_local,
             details = entity.details,
+            extraDataJson = entity.extraDataJson,
             flight_number = entity.flight_number,
             logo = entity.logo,
             name = entity.name,

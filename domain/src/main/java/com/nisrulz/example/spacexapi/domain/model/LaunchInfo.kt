@@ -12,6 +12,7 @@ data class LaunchInfo(
     val logo: String?,
     val name: String,
     val success: Boolean,
+    val extraData: LaunchExtraData = LaunchExtraData(),
     val isBookmarked: Boolean = false,
 ) {
     fun getFormattedDate(): String {

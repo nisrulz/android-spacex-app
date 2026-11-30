@@ -1,12 +1,14 @@
 package com.nisrulz.example.spacexapi.storage.roomdb.mapper
 
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
+import com.nisrulz.example.spacexapi.domain.model.LaunchExtraDataCodec
 import com.nisrulz.example.spacexapi.storage.roomdb.entity.LaunchInfoEntity
 
 fun LaunchInfoEntity.toDomainModel(): LaunchInfo {
     return LaunchInfo(
         date_local = date_local,
         details = details,
+        extraData = LaunchExtraDataCodec.decode(extraDataJson),
         flight_number = flight_number,
         id = id,
         logo = logo,
@@ -20,6 +22,7 @@ fun LaunchInfo.toEntity(position: Int = 0, isInLaunchFeed: Boolean = true): Laun
     return LaunchInfoEntity(
         date_local = date_local,
         details = details,
+        extraDataJson = LaunchExtraDataCodec.encode(extraData),
         flight_number = flight_number,
         id = id,
         logo = logo,

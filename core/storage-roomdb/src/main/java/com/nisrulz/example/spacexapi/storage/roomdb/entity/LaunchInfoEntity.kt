@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 data class LaunchInfoEntity(
     val date_local: String,
     val details: String?,
+    val extraDataJson: String? = null,
     val flight_number: Int,
     @PrimaryKey val id: String,
     val logo: String?,

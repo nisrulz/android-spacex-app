@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
 import com.nisrulz.example.spacexapi.storage.roomdb.MIGRATION_1_2
+import com.nisrulz.example.spacexapi.storage.roomdb.MIGRATION_2_3
 import com.nisrulz.example.spacexapi.storage.roomdb.RoomLocalDataSource
 import com.nisrulz.example.spacexapi.storage.roomdb.SpaceXLaunchesDatabase
 import dagger.Binds
@@ -29,7 +30,7 @@ abstract class DatabaseModule {
                 application,
                 klass = SpaceXLaunchesDatabase::class.java,
                 name = SpaceXLaunchesDatabase.DATABASE_NAME
-            ).addMigrations(MIGRATION_1_2)
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .fallbackToDestructiveMigration()
                 .build()
         }

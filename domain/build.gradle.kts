@@ -6,6 +6,7 @@ plugins {
 
     alias(libs.plugins.spacexapi.android.testing)
     alias(libs.plugins.spacexapi.android.jacoco)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -14,4 +15,5 @@ android {
 
 dependencies {
     api(libs.paging.common)
+    implementation(libs.kotlinx.serialization.json)
 }
