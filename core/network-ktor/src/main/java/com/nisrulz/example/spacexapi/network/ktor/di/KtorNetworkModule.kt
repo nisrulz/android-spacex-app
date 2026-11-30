@@ -1,6 +1,8 @@
 package com.nisrulz.example.spacexapi.network.ktor.di
 
 import com.nisrulz.example.spacexapi.network.RemoteDataSource
+import com.nisrulz.example.spacexapi.network.LaunchesRemoteDataSource
+import com.nisrulz.example.spacexapi.network.RocketsRemoteDataSource
 import com.nisrulz.example.spacexapi.network.ktor.BuildConfig
 import com.nisrulz.example.spacexapi.network.ktor.KtorApi
 import dagger.Binds
@@ -29,6 +31,14 @@ abstract class KtorNetworkModule {
     @Binds
     @Singleton
     abstract fun bindRemoteDataSource(impl: KtorApi): RemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindLaunchesRemoteDataSource(impl: KtorApi): LaunchesRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindRocketsRemoteDataSource(impl: KtorApi): RocketsRemoteDataSource
 
     companion object {
         @Provides

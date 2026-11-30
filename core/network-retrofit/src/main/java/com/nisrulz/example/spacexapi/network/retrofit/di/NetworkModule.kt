@@ -1,6 +1,8 @@
 package com.nisrulz.example.spacexapi.network.retrofit.di
 
 import com.nisrulz.example.spacexapi.network.RemoteDataSource
+import com.nisrulz.example.spacexapi.network.LaunchesRemoteDataSource
+import com.nisrulz.example.spacexapi.network.RocketsRemoteDataSource
 import com.nisrulz.example.spacexapi.network.retrofit.BuildConfig
 import com.nisrulz.example.spacexapi.network.retrofit.SpaceXLaunchesApi
 import dagger.Binds
@@ -24,6 +26,14 @@ abstract class NetworkModule {
     @Binds
     @Singleton
     abstract fun bindRemoteDataSource(impl: SpaceXLaunchesApi): RemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindLaunchesRemoteDataSource(impl: SpaceXLaunchesApi): LaunchesRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindRocketsRemoteDataSource(impl: SpaceXLaunchesApi): RocketsRemoteDataSource
 
     companion object {
         @Provides
