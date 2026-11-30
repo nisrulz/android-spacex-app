@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -35,24 +34,24 @@ fun LaunchDetailSection(
         Text(
             text = title,
             style = TextStyle(
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
             )
         )
-        visibleDescription?.let { Text(text = it, color = Color.White) }
+        visibleDescription?.let { Text(text = it, color = MaterialTheme.colorScheme.onBackground) }
         visibleFields.forEach { field ->
             Text(
                 text = buildAnnotatedString {
                     withStyle(
                         SpanStyle(
-                            color = MaterialTheme.colorScheme.inversePrimary,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
                         )
                     ) {
                         append("${field.label}: ")
                     }
-                    withStyle(SpanStyle(color = Color.White)) {
+                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.onBackground)) {
                         append(field.value)
                     }
                 },

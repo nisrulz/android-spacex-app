@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -107,7 +106,7 @@ fun LaunchDetailSuccessComponent(
                             text = name,
                             style =
                                 TextStyle(
-                                    color = MaterialTheme.colorScheme.inversePrimary,
+                                    color = MaterialTheme.colorScheme.onBackground,
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.ExtraBold
                                 )
@@ -122,7 +121,7 @@ fun LaunchDetailSuccessComponent(
                             text = "Date: $formattedDate",
                             style =
                                 TextStyle(
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onBackground,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -135,7 +134,7 @@ fun LaunchDetailSuccessComponent(
                         text = "Was Successful: ${wasSuccessfulString()}",
                         style =
                             TextStyle(
-                                color = MaterialTheme.colorScheme.inversePrimary,
+                                color = MaterialTheme.colorScheme.onBackground,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium
                             )

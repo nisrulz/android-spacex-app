@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,6 +33,11 @@ fun TitleBar(
         Image(
             painter = painterResource(id = leftNavButtonIcon),
             contentDescription = "Left Action Button",
+            colorFilter = if (usesThemeTint(leftNavButtonIcon)) {
+                ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
+            } else {
+                null
+            },
             modifier = Modifier
                 .weight(0.2f, true)
                 .padding(top = MaterialTheme.dimens.large)
@@ -51,6 +57,11 @@ fun TitleBar(
         Image(
             painter = painterResource(id = rightNavButtonIcon),
             contentDescription = "Right Action Button",
+            colorFilter = if (usesThemeTint(rightNavButtonIcon)) {
+                ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
+            } else {
+                null
+            },
             modifier = Modifier
                 .weight(0.2f, true)
                 .padding(top = MaterialTheme.dimens.large)
@@ -60,6 +71,9 @@ fun TitleBar(
         )
     }
 }
+
+private fun usesThemeTint(drawableId: Int): Boolean =
+    drawableId == R.drawable.back || drawableId == R.drawable.bookmarks || drawableId == R.drawable.list_all
 
 @Preview
 @Composable

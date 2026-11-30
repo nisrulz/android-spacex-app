@@ -12,7 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.nisrulz.example.spacexapi.domain.model.LaunchLink
@@ -33,7 +32,7 @@ fun LaunchLinksSection(
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "Links",
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.labelLarge
         )
         FlowRow(
@@ -44,8 +43,8 @@ fun LaunchLinksSection(
                 AssistChip(
                     onClick = { uriHandler.openUri(link.url) },
                     colors = AssistChipDefaults.assistChipColors(
-                        containerColor = Color.Transparent,
-                        labelColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer
                     ),
                     label = { Text(link.label) }
                 )
