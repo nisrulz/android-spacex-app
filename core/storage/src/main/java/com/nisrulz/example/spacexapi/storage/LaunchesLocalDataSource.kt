@@ -20,7 +20,7 @@ interface LaunchesLocalDataSource {
         replaceExisting: Boolean,
     )
 
-    fun getAllBookmarked(): Flow<List<LaunchInfo>>
+    fun getBookmarkedLaunches(): Flow<List<LaunchInfo>>
 
     fun observeById(id: String): Flow<LaunchInfo?>
 

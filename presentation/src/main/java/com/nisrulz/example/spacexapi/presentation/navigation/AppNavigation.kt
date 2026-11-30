@@ -1,9 +1,11 @@
 package com.nisrulz.example.spacexapi.presentation.navigation
 
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -21,19 +23,34 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.nisrulz.example.spacexapi.presentation.R
-import com.nisrulz.example.spacexapi.presentation.features.bookmarkedlaunches.BookmarkedLaunchesScreen
-import com.nisrulz.example.spacexapi.presentation.features.launchdetail.LaunchDetailScreen
-import com.nisrulz.example.spacexapi.presentation.features.listoflaunches.ListOfLaunchesScreen
+import com.nisrulz.example.spacexapi.presentation.features.bookmarks.BookmarksScreen
+import com.nisrulz.example.spacexapi.presentation.features.launchdetails.LaunchDetailsScreen
+import com.nisrulz.example.spacexapi.presentation.features.launches.LaunchesScreen
 import com.nisrulz.example.spacexapi.presentation.features.rockets.RocketDetailsScreen
 import com.nisrulz.example.spacexapi.presentation.features.rockets.RocketsScreen
 
+private data class NavigationDestination(
+    val route: NavigationRoute,
+    val label: String,
+    @DrawableRes val icon: Int
+)
+
+private val topLevelDestinations = listOf(
+    NavigationDestination(LaunchesRoute, "Launches", R.drawable.list_all),
+    NavigationDestination(RocketsRoute, "Rockets", R.drawable.rockets),
+    NavigationDestination(BookmarksRoute, "Bookmarks", R.drawable.bookmarks)
+)
+private val topLevelRoutes = topLevelDestinations.map { it.route }.toSet()
+private const val SlideDurationMillis = 300
+
 @Composable
 fun AppNavigation() {
-    val backStack = rememberNavBackStack(Home)
-    val navigator = remember { Navigator(backStack) }
+    val backStack = rememberNavBackStack(LaunchesRoute)
+    val navigator = remember(backStack) { Navigator(backStack) }
     val navigationState = rememberNavigationSuiteScaffoldState()
-    val currentRoot = backStack.lastOrNull { it == Home || it == Rockets || it == Bookmarks }
-    val isDetail = backStack.lastOrNull() is Details || backStack.lastOrNull() is RocketDetails
+    val currentRoot = backStack.lastOrNull { it in topLevelRoutes }
+    val currentRoute = backStack.lastOrNull()
+    val isDetail = currentRoute is LaunchDetailsRoute || currentRoute is RocketDetailsRoute
 
     LaunchedEffect(isDetail) {
         if (isDetail) navigationState.hide() else navigationState.show()
@@ -43,39 +60,19 @@ fun AppNavigation() {
         modifier = Modifier.fillMaxSize(),
         state = navigationState,
         navigationItems = {
-            NavigationSuiteItem(
-                selected = currentRoot == Home,
-                onClick = { navigator.navigateTopLevel(Home) },
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.list_all),
-                        contentDescription = "Launches"
-                    )
-                },
-                label = { Text("Launches") }
-            )
-            NavigationSuiteItem(
-                selected = currentRoot == Rockets,
-                onClick = { navigator.navigateTopLevel(Rockets) },
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.rockets),
-                        contentDescription = "Rockets"
-                    )
-                },
-                label = { Text("Rockets") }
-            )
-            NavigationSuiteItem(
-                selected = currentRoot == Bookmarks,
-                onClick = { navigator.navigateTopLevel(Bookmarks) },
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.bookmarks),
-                        contentDescription = "Bookmarks"
-                    )
-                },
-                label = { Text("Bookmarks") }
-            )
+            topLevelDestinations.forEach { destination ->
+                NavigationSuiteItem(
+                    selected = currentRoot == destination.route,
+                    onClick = { navigator.navigateTopLevel(destination.route) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(destination.icon),
+                            contentDescription = destination.label
+                        )
+                    },
+                    label = { Text(destination.label) }
+                )
+            }
         }
     ) {
         NavDisplay(
@@ -86,67 +83,54 @@ fun AppNavigation() {
                 rememberViewModelStoreNavEntryDecorator()
             ),
             entryProvider = entryProvider {
-                entry<Home> {
-                    ListOfLaunchesScreen(
-                        navigateToDetails = { id -> navigator.navigate(Details(id)) }
+                entry<LaunchesRoute> {
+                    LaunchesScreen(
+                        navigateToLaunchDetails = { id -> navigator.navigate(LaunchDetailsRoute(id)) }
                     )
                 }
 
-                entry<Rockets> {
+                entry<RocketsRoute> {
                     RocketsScreen(
-                        navigateToDetails = { id -> navigator.navigate(RocketDetails(id)) }
+                        navigateToRocketDetails = { id -> navigator.navigate(RocketDetailsRoute(id)) }
                     )
                 }
 
-                entry<Bookmarks> {
-                    BookmarkedLaunchesScreen(
-                        navigateToDetails = { id -> navigator.navigate(Details(id)) },
-                        navigateToRocketDetails = { id -> navigator.navigate(RocketDetails(id)) }
+                entry<BookmarksRoute> {
+                    BookmarksScreen(
+                        navigateToLaunchDetails = { id -> navigator.navigate(LaunchDetailsRoute(id)) },
+                        navigateToRocketDetails = { id -> navigator.navigate(RocketDetailsRoute(id)) }
                     )
                 }
 
-                entry<Details> { key ->
-                    LaunchDetailScreen(
+                entry<LaunchDetailsRoute> { key ->
+                    LaunchDetailsScreen(
                         launchId = key.launchId,
                         onBackAction = { navigator.goBack() }
                     )
                 }
 
-                entry<RocketDetails> { key ->
+                entry<RocketDetailsRoute> { key ->
                     RocketDetailsScreen(
                         rocketId = key.rocketId,
                         onBackAction = { navigator.goBack() }
                     )
                 }
             },
-            transitionSpec = {
-                slideInHorizontally(
-                    initialOffsetX = { it },
-                    animationSpec = tween(durationMillis = 300)
-                ) togetherWith slideOutHorizontally(
-                    targetOffsetX = { -it },
-                    animationSpec = tween(durationMillis = 300)
-                )
-            },
-            popTransitionSpec = {
-                slideInHorizontally(
-                    initialOffsetX = { -it },
-                    animationSpec = tween(durationMillis = 300)
-                ) togetherWith slideOutHorizontally(
-                    targetOffsetX = { it },
-                    animationSpec = tween(durationMillis = 300)
-                )
-            },
-            predictivePopTransitionSpec = {
-                slideInHorizontally(
-                    initialOffsetX = { -it },
-                    animationSpec = tween(durationMillis = 300)
-                ) togetherWith slideOutHorizontally(
-                    targetOffsetX = { it },
-                    animationSpec = tween(durationMillis = 300)
-                )
-            },
+            transitionSpec = { slideBetweenDestinations(forward = true) },
+            popTransitionSpec = { slideBetweenDestinations(forward = false) },
+            predictivePopTransitionSpec = { slideBetweenDestinations(forward = false) },
             modifier = Modifier.fillMaxSize()
         )
     }
+}
+
+private fun slideBetweenDestinations(forward: Boolean): ContentTransform {
+    val direction = if (forward) 1 else -1
+    return slideInHorizontally(
+        initialOffsetX = { width -> width * direction },
+        animationSpec = tween(durationMillis = SlideDurationMillis)
+    ) togetherWith slideOutHorizontally(
+        targetOffsetX = { width -> -width * direction },
+        animationSpec = tween(durationMillis = SlideDurationMillis)
+    )
 }

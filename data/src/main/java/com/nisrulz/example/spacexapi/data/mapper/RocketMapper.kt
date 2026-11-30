@@ -1,6 +1,5 @@
 package com.nisrulz.example.spacexapi.data.mapper
 
-import com.nisrulz.example.spacexapi.data.BuildConfig
 import com.nisrulz.example.spacexapi.domain.model.RocketEnginesInfo
 import com.nisrulz.example.spacexapi.domain.model.RocketInfo
 import com.nisrulz.example.spacexapi.domain.model.RocketLandingLegsInfo
@@ -9,13 +8,12 @@ import com.nisrulz.example.spacexapi.domain.model.RocketStageInfo
 import com.nisrulz.example.spacexapi.network.dto.RocketEnginesResponse
 import com.nisrulz.example.spacexapi.network.dto.RocketResponse
 import com.nisrulz.example.spacexapi.network.dto.RocketStageResponse
-import java.net.URI
 
 fun RocketResponse.toDomainModel(): RocketInfo = RocketInfo(
     id = id,
     name = name,
     description = description,
-    imageUrls = images.map { it.resolveImageUrl() },
+    imageUrls = images.map(String::resolveImageUrl),
     active = active,
     firstFlight = first_flight,
     stages = stages,
@@ -68,6 +66,3 @@ private fun RocketEnginesResponse.toDomainModel() = RocketEnginesInfo(
     thrustSeaLevelKn = thrust_sea_level?.kN,
     thrustVacuumKn = thrust_vacuum?.kN
 )
-
-private fun String.resolveImageUrl(): String =
-    if (startsWith('/')) URI(BuildConfig.API_BASE_URL).resolve(this).toString() else this

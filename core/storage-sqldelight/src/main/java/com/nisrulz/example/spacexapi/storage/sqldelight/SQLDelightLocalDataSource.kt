@@ -1,7 +1,7 @@
 package com.nisrulz.example.spacexapi.storage.sqldelight
 
 import androidx.paging.PagingSource
-import androidx.paging.map
+import app.cash.sqldelight.Query
 import app.cash.sqldelight.paging3.QueryPagingSource
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
@@ -10,7 +10,6 @@ import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.domain.model.RocketInfo
 import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
-import com.nisrulz.example.spacexapi.storage.sqldelight.LaunchInfoEntity
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toDomainModel
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toEntity
@@ -30,12 +29,7 @@ class SQLDelightLocalDataSource(
     private val rocketBookmarkQueries = database.rocketBookmarkQueries
     private val json = Json { ignoreUnknownKeys = true }
 
-    override fun getAll(): Flow<List<LaunchInfo>> {
-        return queries.selectAll()
-            .asFlow()
-            .mapToList(Dispatchers.IO)
-            .map { it.toDomainModelList() }
-    }
+    override fun getAll(): Flow<List<LaunchInfo>> = queries.selectAll().observeLaunches()
 
     override fun getPagedLaunches(): PagingSource<Int, LaunchInfo> {
         return QueryPagingSource(
@@ -59,19 +53,19 @@ class SQLDelightLocalDataSource(
                         position,
                         isInLaunchFeed,
                         ->
-                    LaunchInfoEntity(
-                        id = id,
-                        date_local = date_local,
-                        details = details,
-                        extraDataJson = extraDataJson,
-                        flight_number = flight_number,
-                        logo = logo,
-                        name = name,
-                        success = success,
-                        isBookmarked = isBookmarked,
-                        position = position,
-                        isInLaunchFeed = isInLaunchFeed,
-                    ).toDomainModel()
+                        LaunchInfoEntity(
+                            id = id,
+                            date_local = date_local,
+                            details = details,
+                            extraDataJson = extraDataJson,
+                            flight_number = flight_number,
+                            logo = logo,
+                            name = name,
+                            success = success,
+                            isBookmarked = isBookmarked,
+                            position = position,
+                            isInLaunchFeed = isInLaunchFeed,
+                        ).toDomainModel()
                     },
                 )
             },
@@ -114,12 +108,7 @@ class SQLDelightLocalDataSource(
         }
     }
 
-    override fun getAllBookmarked(): Flow<List<LaunchInfo>> {
-        return queries.selectBookmarked()
-            .asFlow()
-            .mapToList(Dispatchers.IO)
-            .map { it.toDomainModelList() }
-    }
+    override fun getBookmarkedLaunches(): Flow<List<LaunchInfo>> = queries.selectBookmarked().observeLaunches()
 
     override fun getAllBookmarkedRockets(): Flow<List<RocketInfo>> =
         rocketBookmarkQueries.selectAllBookmarkedRockets()
@@ -195,6 +184,9 @@ class SQLDelightLocalDataSource(
             queries.deleteRemoteState()
         }
     }
+
+    private fun Query<LaunchInfoEntity>.observeLaunches(): Flow<List<LaunchInfo>> =
+        asFlow().mapToList(Dispatchers.IO).map { it.toDomainModelList() }
 
     private fun insertPreservingFeedMetadata(launchInfo: LaunchInfo) {
         val previous = queries.selectById(launchInfo.id).executeAsOneOrNull()

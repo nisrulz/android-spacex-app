@@ -60,8 +60,8 @@ class RoomLocalDataSource @Inject constructor(
         )
     }
 
-    override fun getAllBookmarked(): Flow<List<LaunchInfo>> {
-        return dao.getAllBookmarked().map { entities ->
+    override fun getBookmarkedLaunches(): Flow<List<LaunchInfo>> {
+        return dao.getBookmarkedLaunches().map { entities ->
             entities.toDomainModelList()
         }
     }

@@ -28,7 +28,7 @@ class LaunchesRepositoryImpl(
         },
     ).flow
 
-    override suspend fun getListOfLaunches(): Flow<List<LaunchInfo>> {
+    override suspend fun getLaunches(): Flow<List<LaunchInfo>> {
         if (networkUtils.isInternetAvailable()) {
             runCatching {
                 val apiResponse = remoteDataSource.getAllLaunches()
@@ -45,11 +45,11 @@ class LaunchesRepositoryImpl(
     override fun getLaunchDetail(id: String): Flow<LaunchInfo?> =
         localDataSource.observeById(id)
 
-    override suspend fun getAllBookmarked(): Flow<List<LaunchInfo>> {
-        return localDataSource.getAllBookmarked()
+    override suspend fun getBookmarkedLaunches(): Flow<List<LaunchInfo>> {
+        return localDataSource.getBookmarkedLaunches()
     }
 
-    override suspend fun setBookmark(id: String, value: Boolean) {
+    override suspend fun setLaunchBookmark(id: String, value: Boolean) {
         val launch = localDataSource.getById(id)
         launch?.copy(isBookmarked = value)?.let {
             localDataSource.update(it)

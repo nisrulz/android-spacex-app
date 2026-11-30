@@ -6,20 +6,8 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 data class LaunchExtraData(
-    val fields: List<LaunchDetailField> = emptyList(),
-    val links: List<LaunchLink> = emptyList(),
-)
-
-@Serializable
-data class LaunchDetailField(
-    val label: String,
-    val value: String,
-)
-
-@Serializable
-data class LaunchLink(
-    val label: String,
-    val url: String,
+    val fields: List<DetailField> = emptyList(),
+    val links: List<DetailLink> = emptyList(),
 )
 
 object LaunchExtraDataCodec {

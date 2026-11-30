@@ -22,7 +22,7 @@ import com.nisrulz.example.spacexapi.presentation.features.components.TitleBar
 
 @Composable
 fun RocketsScreen(
-    navigateToDetails: SingleValueCallback<String>,
+    navigateToRocketDetails: SingleValueCallback<String>,
     viewModel: RocketsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -43,9 +43,9 @@ fun RocketsScreen(
                         Text("No rockets to show")
                     }
                 }
-                else -> RocketsComponent(
+                else -> RocketsListComponent(
                     rockets = state.rockets,
-                    onRocketClick = navigateToDetails,
+                    onRocketClick = navigateToRocketDetails,
                     onBookmark = { viewModel.toggleBookmark(it) }
                 )
             }

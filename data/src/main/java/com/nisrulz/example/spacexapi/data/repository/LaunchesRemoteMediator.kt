@@ -33,18 +33,7 @@ class LaunchesRemoteMediator(
 
                 LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
 
-                LoadType.APPEND -> {
-                    val remoteState = localDataSource.getLaunchesRemoteState()
-                    if (remoteState?.endReached == true) {
-                        MediatorResult.Success(endOfPaginationReached = true)
-                    } else {
-                        loadPage(
-                            offset = remoteState?.nextOffset ?: localDataSource.getLaunchCount(),
-                            limit = state.config.pageSize,
-                            replaceExisting = false,
-                        )
-                    }
-                }
+                LoadType.APPEND -> appendPage(state.config.pageSize)
             }
         } catch (error: CancellationException) {
             throw error
@@ -53,20 +42,27 @@ class LaunchesRemoteMediator(
         }
     }
 
+    private suspend fun appendPage(pageSize: Int): MediatorResult {
+        val remoteState = localDataSource.getLaunchesRemoteState()
+        if (remoteState?.endReached == true) {
+            return MediatorResult.Success(endOfPaginationReached = true)
+        }
+
+        val nextOffset = remoteState?.nextOffset ?: localDataSource.getLaunchCount()
+        return loadPage(offset = nextOffset, limit = pageSize, replaceExisting = false)
+    }
+
     private suspend fun loadPage(
         offset: Int,
         limit: Int,
         replaceExisting: Boolean,
     ): MediatorResult {
-        val response = remoteDataSource.getLaunchesPage(
-            LaunchesQueryRequest(
-                options = LaunchesQueryOptions(
-                    limit = limit,
-                    offset = offset,
-                    page = offset / limit + 1,
-                ),
-            ),
+        val options = LaunchesQueryOptions(
+            limit = limit,
+            offset = offset,
+            page = offset / limit + 1,
         )
+        val response = remoteDataSource.getLaunchesPage(LaunchesQueryRequest(options = options))
         val launches = response.docs.toDomainModelList()
         val endReached = launches.isEmpty() || !response.hasNextPage
         localDataSource.saveLaunchPage(

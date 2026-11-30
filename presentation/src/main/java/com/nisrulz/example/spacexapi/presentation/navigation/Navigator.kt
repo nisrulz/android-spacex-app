@@ -15,8 +15,8 @@ class Navigator(private val backStack: NavBackStack<NavKey>) {
                 backStack.removeLastOrNull()
             }
         } else {
-            while (backStack.isNotEmpty() && backStack.lastOrNull() !is Home &&
-                backStack.lastOrNull() !is Rockets && backStack.lastOrNull() !is Bookmarks
+            while (backStack.isNotEmpty() && backStack.lastOrNull() !is LaunchesRoute &&
+                backStack.lastOrNull() !is RocketsRoute && backStack.lastOrNull() !is BookmarksRoute
             ) {
                 backStack.removeLastOrNull()
             }

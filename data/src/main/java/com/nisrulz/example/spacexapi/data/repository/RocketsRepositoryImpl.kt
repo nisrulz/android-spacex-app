@@ -1,7 +1,7 @@
 package com.nisrulz.example.spacexapi.data.repository
 
-import com.nisrulz.example.spacexapi.data.mapper.toDomainModels
 import com.nisrulz.example.spacexapi.data.mapper.toDomainModel
+import com.nisrulz.example.spacexapi.data.mapper.toDomainModels
 import com.nisrulz.example.spacexapi.domain.model.RocketInfo
 import com.nisrulz.example.spacexapi.domain.repository.RocketsRepository
 import com.nisrulz.example.spacexapi.network.RocketsRemoteDataSource
@@ -41,33 +41,40 @@ class RocketsRepositoryImpl(
     override fun getBookmarkedRockets(): Flow<List<RocketInfo>> = flow {
         var imagesByRocketId: Map<String, List<String>>? = null
         emitAll(localDataSource.getAllBookmarkedRockets().transformLatest { bookmarks ->
-            fun withCurrentImages(images: Map<String, List<String>>) = bookmarks.map { rocket ->
-                val currentImages = images[rocket.id].orEmpty()
-                if (rocket.imageUrls.none(String::isNotBlank) && currentImages.isNotEmpty()) {
-                    rocket.copy(imageUrls = currentImages)
-                } else {
-                    rocket
-                }
-            }
+            emit(bookmarks.withMissingImagesFilled(imagesByRocketId.orEmpty()))
 
-            val availableImages = imagesByRocketId
-            emit(withCurrentImages(availableImages.orEmpty()))
-            if (availableImages == null && bookmarks.any { it.imageUrls.none(String::isNotBlank) }) {
-                val refreshedImages = try {
-                    remoteDataSource.getAllRockets().toDomainModels()
-                        .associate { it.id to it.imageUrls.filter(String::isNotBlank) }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    return@transformLatest
-                }
-                imagesByRocketId = refreshedImages
-                emit(withCurrentImages(refreshedImages))
-            }
+            val needsImages = bookmarks.any(RocketInfo::isMissingArtwork)
+            if (imagesByRocketId != null || !needsImages) return@transformLatest
+
+            val refreshedImages = fetchRocketImagesOrNull() ?: return@transformLatest
+            imagesByRocketId = refreshedImages
+            emit(bookmarks.withMissingImagesFilled(refreshedImages))
         })
+    }
+
+    private suspend fun fetchRocketImagesOrNull(): Map<String, List<String>>? = try {
+        remoteDataSource.getAllRockets().toDomainModels()
+            .associate { rocket -> rocket.id to rocket.imageUrls.filter(String::isNotBlank) }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
     }
 
     override suspend fun setRocketBookmark(rocket: RocketInfo, bookmarked: Boolean) {
         localDataSource.setRocketBookmarked(rocket, bookmarked)
+    }
+}
+
+private fun RocketInfo.isMissingArtwork(): Boolean = imageUrls.none(String::isNotBlank)
+
+private fun List<RocketInfo>.withMissingImagesFilled(
+    imagesByRocketId: Map<String, List<String>>
+): List<RocketInfo> = map { rocket ->
+    val availableImages = imagesByRocketId[rocket.id].orEmpty()
+    if (rocket.isMissingArtwork() && availableImages.isNotEmpty()) {
+        rocket.copy(imageUrls = availableImages)
+    } else {
+        rocket
     }
 }

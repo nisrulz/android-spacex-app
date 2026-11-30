@@ -9,7 +9,8 @@ import com.nisrulz.example.spacexapi.storage.roomdb.MIGRATION_1_2
 import com.nisrulz.example.spacexapi.storage.roomdb.MIGRATION_2_3
 import com.nisrulz.example.spacexapi.storage.roomdb.MIGRATION_3_4
 import com.nisrulz.example.spacexapi.storage.roomdb.RoomLocalDataSource
-import com.nisrulz.example.spacexapi.storage.roomdb.SpaceXLaunchesDatabase
+import com.nisrulz.example.spacexapi.storage.roomdb.SpaceXRoomDatabase
+import com.nisrulz.example.spacexapi.storage.migrateDatabaseFileName
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -36,11 +37,15 @@ abstract class DatabaseModule {
     companion object {
         @Provides
         @Singleton
-        fun provideDatabase(application: Application): SpaceXLaunchesDatabase {
+        fun provideDatabase(application: Application): SpaceXRoomDatabase {
+            val databaseName = application.migrateDatabaseFileName(
+                legacyName = SpaceXRoomDatabase.LEGACY_DATABASE_NAME,
+                currentName = SpaceXRoomDatabase.DATABASE_NAME
+            )
             return Room.databaseBuilder(
                 application,
-                klass = SpaceXLaunchesDatabase::class.java,
-                name = SpaceXLaunchesDatabase.DATABASE_NAME
+                klass = SpaceXRoomDatabase::class.java,
+                name = databaseName
             ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .fallbackToDestructiveMigration()
                 .build()
@@ -48,10 +53,10 @@ abstract class DatabaseModule {
 
         @Provides
         @Singleton
-        fun provideLaunchInfoDao(database: SpaceXLaunchesDatabase) = database.dao
+        fun provideLaunchInfoDao(database: SpaceXRoomDatabase) = database.launchInfoDao
 
         @Provides
         @Singleton
-        fun provideRocketBookmarkDao(database: SpaceXLaunchesDatabase) = database.rocketBookmarkDao
+        fun provideRocketBookmarkDao(database: SpaceXRoomDatabase) = database.rocketBookmarkDao
     }
 }

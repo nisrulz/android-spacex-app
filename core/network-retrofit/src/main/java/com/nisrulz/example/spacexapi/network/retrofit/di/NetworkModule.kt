@@ -1,16 +1,17 @@
 package com.nisrulz.example.spacexapi.network.retrofit.di
 
+import com.nisrulz.example.spacexapi.network.ApiTimeoutSeconds
 import com.nisrulz.example.spacexapi.network.RemoteDataSource
 import com.nisrulz.example.spacexapi.network.LaunchesRemoteDataSource
 import com.nisrulz.example.spacexapi.network.RocketsRemoteDataSource
+import com.nisrulz.example.spacexapi.network.apiResponseJson
 import com.nisrulz.example.spacexapi.network.retrofit.BuildConfig
-import com.nisrulz.example.spacexapi.network.retrofit.SpaceXLaunchesApi
+import com.nisrulz.example.spacexapi.network.retrofit.SpaceXApi
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Converter
@@ -25,21 +26,21 @@ abstract class NetworkModule {
 
     @Binds
     @Singleton
-    abstract fun bindRemoteDataSource(impl: SpaceXLaunchesApi): RemoteDataSource
+    abstract fun bindRemoteDataSource(impl: SpaceXApi): RemoteDataSource
 
     @Binds
     @Singleton
-    abstract fun bindLaunchesRemoteDataSource(impl: SpaceXLaunchesApi): LaunchesRemoteDataSource
+    abstract fun bindLaunchesRemoteDataSource(impl: SpaceXApi): LaunchesRemoteDataSource
 
     @Binds
     @Singleton
-    abstract fun bindRocketsRemoteDataSource(impl: SpaceXLaunchesApi): RocketsRemoteDataSource
+    abstract fun bindRocketsRemoteDataSource(impl: SpaceXApi): RocketsRemoteDataSource
 
     companion object {
         @Provides
         @Singleton
-        fun provideApiService(retrofit: Retrofit): SpaceXLaunchesApi {
-            return retrofit.create(SpaceXLaunchesApi::class.java)
+        fun provideApiService(retrofit: Retrofit): SpaceXApi {
+            return retrofit.create(SpaceXApi::class.java)
         }
 
         @Provides
@@ -52,11 +53,7 @@ abstract class NetworkModule {
         @Provides
         @Singleton
         fun provideConvertorFactory(): Converter.Factory {
-            val json = Json {
-                coerceInputValues = true
-                ignoreUnknownKeys = true
-            }
-            return json.asConverterFactory("application/json".toMediaType())
+            return apiResponseJson.asConverterFactory("application/json".toMediaType())
         }
 
         @Provides
@@ -68,10 +65,9 @@ abstract class NetworkModule {
             val okhttpBuilder = OkHttpClient.Builder()
 
             with(okhttpBuilder) {
-                val timeOutInSeconds = 10L
-                connectTimeout(timeOutInSeconds, TimeUnit.SECONDS)
-                readTimeout(timeOutInSeconds, TimeUnit.SECONDS)
-                writeTimeout(timeOutInSeconds, TimeUnit.SECONDS)
+                connectTimeout(ApiTimeoutSeconds, TimeUnit.SECONDS)
+                readTimeout(ApiTimeoutSeconds, TimeUnit.SECONDS)
+                writeTimeout(ApiTimeoutSeconds, TimeUnit.SECONDS)
                 addInterceptor(cacheLoggingInterceptor)
                 addInterceptor(httpLoggingInterceptor)
             }

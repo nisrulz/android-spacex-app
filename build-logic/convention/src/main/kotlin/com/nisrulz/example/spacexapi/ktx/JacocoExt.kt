@@ -1,6 +1,5 @@
 package com.nisrulz.example.spacexapi.ktx
 
-
 import com.android.build.api.variant.AndroidComponentsExtension
 import com.android.build.gradle.internal.tasks.factory.dependsOn
 import org.gradle.api.Project
@@ -33,17 +32,10 @@ private val coverageExclusions = listOf(
     "**/*Hilt*.*",
     // kotlin
     "**/*MapperImpl*.*",
-    "**/BuildConfig.*",
     "**/*Component*.*",
     "**/*BR*.*",
-    "**/Manifest*.*",
     "**/*Companion*.*",
-    "**/*Module*.*",
-    "**/*Dagger*.*",
-    "**/*Hilt*.*",
     "**/*MembersInjector*.*",
-    "**/*_MembersInjector.class",
-    "**/*_Factory*.*",
     "**/*_Provide*Factory*.*",
     "**/*Extensions*.*",
     // sealed and data classes
@@ -97,6 +89,10 @@ internal fun Project.configureJacoco() {
         jacocoTestReport.dependsOn(reportTask)
     }
 
+    configureJacocoTestTasks()
+}
+
+private fun Project.configureJacocoTestTasks() {
     tasks.withType<Test>().configureEach {
         configure<JacocoTaskExtension> {
             // Required for JaCoCo + Robolectric
@@ -109,5 +105,4 @@ internal fun Project.configureJacoco() {
             excludes = listOf("jdk.internal.*")
         }
     }
-
 }

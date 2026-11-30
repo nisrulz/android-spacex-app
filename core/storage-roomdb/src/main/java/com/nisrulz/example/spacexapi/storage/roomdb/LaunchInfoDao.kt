@@ -28,7 +28,7 @@ interface LaunchInfoDao {
     suspend fun getNextPosition(): Int
 
     @Query("SELECT * from LaunchInfoEntity where isBookmarked = 1")
-    fun getAllBookmarked(): Flow<List<LaunchInfoEntity>>
+    fun getBookmarkedLaunches(): Flow<List<LaunchInfoEntity>>
 
     @Query("SELECT * from LaunchInfoEntity where id = :id")
     fun observeById(id: String): Flow<LaunchInfoEntity?>
