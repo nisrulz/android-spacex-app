@@ -15,9 +15,11 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +45,10 @@ fun LaunchInfoItem(
     onClick: SingleValueCallback<String>
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val formattedDate = remember(launchInfo.date_local, configuration) {
+        launchInfo.getFormattedDate()
+    }
 
     ElevatedCard(
         modifier = modifier
@@ -90,7 +96,7 @@ fun LaunchInfoItem(
                     fontWeight = FontWeight.Bold
                 )
 
-                Text(text = launchInfo.getFormattedDate())
+                Text(text = formattedDate)
 
                 Spacer(modifier = Modifier.fillMaxHeight(0.7f))
 
