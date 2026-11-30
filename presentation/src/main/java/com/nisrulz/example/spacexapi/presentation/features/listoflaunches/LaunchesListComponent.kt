@@ -55,7 +55,8 @@ fun ListOfLaunchesSuccessComponent(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(
                     count = launches.itemCount,
-                    key = launches.itemKey { it.id }
+                    key = launches.itemKey { it.id },
+                    contentType = { "launch" }
                 ) { index ->
                     if (index == 0) {
                         Spacer(modifier = Modifier.height(MaterialTheme.dimens.small))
@@ -74,7 +75,7 @@ fun ListOfLaunchesSuccessComponent(
                     }
                 }
 
-                item {
+                item(key = "paging-footer", contentType = "paging-footer") {
                     when (launches.loadState.append) {
                         is LoadState.Loading -> CircularProgressIndicator()
                         is LoadState.Error -> TextButton(onClick = launches::retry) {
