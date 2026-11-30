@@ -4,13 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +30,8 @@ import coil3.request.crossfade
 import com.nisrulz.example.spacexapi.presentation.R
 import com.nisrulz.example.spacexapi.presentation.theme.dimens
 
-private val CardHeight = 220.dp
+private val MinimumCardHeight = 168.dp
+private val CardArtworkHeight = 132.dp
 private val BookmarkButtonWidth = 48.dp
 private const val CardImageSizePx = 400
 private const val ArtworkWeight = 0.42f
@@ -50,32 +50,33 @@ fun CollectionInfoCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ElevatedCard(
+    Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(CardHeight)
             .padding(MaterialTheme.dimens.small),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
         onClick = onClick
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box {
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = MinimumCardHeight),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CollectionArtwork(
                     imageUrl = imageUrl,
                     imageDescription = imageDescription,
-                    modifier = Modifier.weight(ArtworkWeight).fillMaxHeight()
+                    modifier = Modifier.weight(ArtworkWeight).height(CardArtworkHeight)
                 )
                 CollectionCardText(
                     eyebrow = eyebrow,
                     title = title,
                     subtitle = subtitle,
                     supportingText = supportingText,
-                    modifier = Modifier.weight(TextWeight).fillMaxHeight()
+                    modifier = Modifier.weight(TextWeight)
                 )
             }
 
@@ -114,7 +115,7 @@ private fun CollectionArtwork(
         fallback = placeholder,
         contentDescription = imageDescription.takeIf { imageRequest != null },
         contentScale = ContentScale.Fit,
-        modifier = modifier.padding(MaterialTheme.dimens.medium)
+        modifier = modifier.padding(horizontal = MaterialTheme.dimens.medium)
     )
 }
 
@@ -127,8 +128,12 @@ private fun CollectionCardText(
     modifier: Modifier
 ) {
     Column(
-        modifier = modifier.padding(MaterialTheme.dimens.medium),
-        verticalArrangement = Arrangement.Center
+        modifier = modifier.padding(
+            end = MaterialTheme.dimens.medium,
+            top = MaterialTheme.dimens.medium,
+            bottom = MaterialTheme.dimens.medium
+        ),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.dimens.extraSmall)
     ) {
         Text(
             text = eyebrow,
@@ -141,16 +146,15 @@ private fun CollectionCardText(
         )
         Text(
             text = title,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
         subtitle?.takeIf(String::isNotBlank)?.let {
             Text(
                 text = it,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -160,10 +164,9 @@ private fun CollectionCardText(
             Text(
                 text = it,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp)
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
