@@ -6,17 +6,17 @@ import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import com.nisrulz.example.spacexapi.data.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
-import com.nisrulz.example.spacexapi.network.RemoteDataSource
+import com.nisrulz.example.spacexapi.network.LaunchesRemoteDataSource
 import com.nisrulz.example.spacexapi.network.dto.LaunchesQueryOptions
 import com.nisrulz.example.spacexapi.network.dto.LaunchesQueryRequest
 import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
-import com.nisrulz.example.spacexapi.storage.LocalDataSource
+import com.nisrulz.example.spacexapi.storage.LaunchesLocalDataSource
 import kotlinx.coroutines.CancellationException
 
 @OptIn(ExperimentalPagingApi::class)
 class LaunchesRemoteMediator(
-    private val remoteDataSource: RemoteDataSource,
-    private val localDataSource: LocalDataSource,
+    private val remoteDataSource: LaunchesRemoteDataSource,
+    private val localDataSource: LaunchesLocalDataSource,
 ) : RemoteMediator<Int, LaunchInfo>() {
 
     override suspend fun load(

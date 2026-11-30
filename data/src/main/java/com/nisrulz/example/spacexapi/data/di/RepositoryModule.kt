@@ -3,9 +3,13 @@ package com.nisrulz.example.spacexapi.data.di
 import android.content.Context
 import com.nisrulz.example.spacexapi.common.contract.utils.NetworkUtils
 import com.nisrulz.example.spacexapi.data.repository.LaunchesRepositoryImpl
+import com.nisrulz.example.spacexapi.data.repository.RocketsRepositoryImpl
 import com.nisrulz.example.spacexapi.domain.repository.LaunchesRepository
-import com.nisrulz.example.spacexapi.network.RemoteDataSource
-import com.nisrulz.example.spacexapi.storage.LocalDataSource
+import com.nisrulz.example.spacexapi.domain.repository.RocketsRepository
+import com.nisrulz.example.spacexapi.network.LaunchesRemoteDataSource
+import com.nisrulz.example.spacexapi.network.RocketsRemoteDataSource
+import com.nisrulz.example.spacexapi.storage.LaunchesLocalDataSource
+import com.nisrulz.example.spacexapi.storage.RocketsLocalDataSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,9 +22,16 @@ import dagger.hilt.android.scopes.ViewModelScoped
 class RepositoryModule {
     @Provides
     @ViewModelScoped
+    fun provideRocketsRepository(
+        remoteDataSource: RocketsRemoteDataSource,
+        localDataSource: RocketsLocalDataSource
+    ): RocketsRepository = RocketsRepositoryImpl(remoteDataSource, localDataSource)
+
+    @Provides
+    @ViewModelScoped
     fun provideRepository(
-        localDataSource: LocalDataSource,
-        remoteDataSource: RemoteDataSource,
+        localDataSource: LaunchesLocalDataSource,
+        remoteDataSource: LaunchesRemoteDataSource,
         networkUtils: NetworkUtils
     ): LaunchesRepository {
         return LaunchesRepositoryImpl(

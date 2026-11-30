@@ -3,6 +3,8 @@ package com.nisrulz.example.spacexapi.storage.sqldelight.di
 import android.app.Application
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
+import com.nisrulz.example.spacexapi.storage.LaunchesLocalDataSource
+import com.nisrulz.example.spacexapi.storage.RocketsLocalDataSource
 import com.nisrulz.example.spacexapi.storage.sqldelight.SQLDelightLocalDataSource
 import com.nisrulz.example.spacexapi.storage.sqldelight.SpaceXDatabase
 import dagger.Module
@@ -20,6 +22,16 @@ object SQLDelightModule {
     fun provideLocalDataSource(database: SpaceXDatabase): LocalDataSource {
         return SQLDelightLocalDataSource(database)
     }
+
+    @Provides
+    @Singleton
+    fun provideLaunchesLocalDataSource(localDataSource: LocalDataSource): LaunchesLocalDataSource =
+        localDataSource
+
+    @Provides
+    @Singleton
+    fun provideRocketsLocalDataSource(localDataSource: LocalDataSource): RocketsLocalDataSource =
+        localDataSource
 
     @Provides
     @Singleton

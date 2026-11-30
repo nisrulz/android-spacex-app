@@ -7,6 +7,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
+import com.nisrulz.example.spacexapi.domain.model.RocketInfo
 import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
 import com.nisrulz.example.spacexapi.storage.sqldelight.LaunchInfoEntity
@@ -17,12 +18,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class SQLDelightLocalDataSource(
     private val database: SpaceXDatabase
 ) : LocalDataSource {
 
     private val queries = database.launchInfoQueries
+    private val rocketBookmarkQueries = database.rocketBookmarkQueries
+    private val json = Json { ignoreUnknownKeys = true }
 
     override fun getAll(): Flow<List<LaunchInfo>> {
         return queries.selectAll()
@@ -113,6 +119,27 @@ class SQLDelightLocalDataSource(
             .asFlow()
             .mapToList(Dispatchers.IO)
             .map { it.toDomainModelList() }
+    }
+
+    override fun getAllBookmarkedRockets(): Flow<List<RocketInfo>> =
+        rocketBookmarkQueries.selectAllBookmarkedRockets()
+            .asFlow()
+            .mapToList(Dispatchers.IO)
+            .map { records ->
+                records.map { record ->
+                    json.decodeFromString(RocketInfo.serializer(), record.rocketJson)
+                }
+            }
+
+    override suspend fun setRocketBookmarked(rocket: RocketInfo, bookmarked: Boolean) {
+        if (bookmarked) {
+            rocketBookmarkQueries.upsertRocketBookmark(
+                id = rocket.id,
+                rocketJson = json.encodeToString(RocketInfo.serializer(), rocket.copy(isBookmarked = true))
+            )
+        } else {
+            rocketBookmarkQueries.deleteRocketBookmark(rocket.id)
+        }
     }
 
     override fun observeById(id: String): Flow<LaunchInfo?> {

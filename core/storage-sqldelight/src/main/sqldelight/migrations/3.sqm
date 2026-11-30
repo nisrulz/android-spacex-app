@@ -1,0 +1,4 @@
+CREATE TABLE RocketBookmarkEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    rocketJson TEXT NOT NULL
+);

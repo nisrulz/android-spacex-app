@@ -2,20 +2,28 @@ package com.nisrulz.example.spacexapi.storage.roomdb
 
 import androidx.paging.PagingSource
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
+import com.nisrulz.example.spacexapi.domain.model.RocketInfo
 import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
 import com.nisrulz.example.spacexapi.storage.roomdb.entity.LaunchesRemoteStateEntity
+import com.nisrulz.example.spacexapi.storage.roomdb.entity.RocketBookmarkEntity
 import com.nisrulz.example.spacexapi.storage.roomdb.mapper.toDomainModel
 import com.nisrulz.example.spacexapi.storage.roomdb.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.storage.roomdb.mapper.toEntity
 import com.nisrulz.example.spacexapi.storage.roomdb.mapper.toEntityList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 class RoomLocalDataSource @Inject constructor(
-    private val dao: LaunchInfoDao
+    private val dao: LaunchInfoDao,
+    private val rocketBookmarkDao: RocketBookmarkDao
 ) : LocalDataSource {
+
+    private val json = Json { ignoreUnknownKeys = true }
 
     override fun getAll(): Flow<List<LaunchInfo>> {
         return dao.getAll().map { entities ->
@@ -55,6 +63,26 @@ class RoomLocalDataSource @Inject constructor(
     override fun getAllBookmarked(): Flow<List<LaunchInfo>> {
         return dao.getAllBookmarked().map { entities ->
             entities.toDomainModelList()
+        }
+    }
+
+    override fun getAllBookmarkedRockets(): Flow<List<RocketInfo>> =
+        rocketBookmarkDao.getAllBookmarkedRockets().map { entities ->
+            entities.map { entity ->
+                json.decodeFromString(RocketInfo.serializer(), entity.rocketJson)
+            }
+        }
+
+    override suspend fun setRocketBookmarked(rocket: RocketInfo, bookmarked: Boolean) {
+        if (bookmarked) {
+            rocketBookmarkDao.upsert(
+                RocketBookmarkEntity(
+                    id = rocket.id,
+                    rocketJson = json.encodeToString(RocketInfo.serializer(), rocket.copy(isBookmarked = true))
+                )
+            )
+        } else {
+            rocketBookmarkDao.delete(rocket.id)
         }
     }
 

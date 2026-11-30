@@ -7,13 +7,13 @@ import com.nisrulz.example.spacexapi.common.contract.utils.NetworkUtils
 import com.nisrulz.example.spacexapi.data.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.domain.repository.LaunchesRepository
-import com.nisrulz.example.spacexapi.network.RemoteDataSource
-import com.nisrulz.example.spacexapi.storage.LocalDataSource
+import com.nisrulz.example.spacexapi.network.LaunchesRemoteDataSource
+import com.nisrulz.example.spacexapi.storage.LaunchesLocalDataSource
 import kotlinx.coroutines.flow.Flow
 
 class LaunchesRepositoryImpl(
-    private val localDataSource: LocalDataSource,
-    private val remoteDataSource: RemoteDataSource,
+    private val localDataSource: LaunchesLocalDataSource,
+    private val remoteDataSource: LaunchesRemoteDataSource,
     private val networkUtils: NetworkUtils
 ) : LaunchesRepository {
     @OptIn(ExperimentalPagingApi::class)
