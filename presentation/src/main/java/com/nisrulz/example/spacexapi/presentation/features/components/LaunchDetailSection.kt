@@ -9,8 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nisrulz.example.spacexapi.domain.model.LaunchDetailField
@@ -39,17 +42,23 @@ fun LaunchDetailSection(
         )
         visibleDescription?.let { Text(text = it, color = Color.White) }
         visibleFields.forEach { field ->
-            Column(modifier = Modifier.padding(top = 8.dp)) {
-                Text(
-                    text = field.label,
-                    style = TextStyle(
-                        color = MaterialTheme.colorScheme.inversePrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-                Text(text = field.value, color = Color.White)
-            }
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(
+                        SpanStyle(
+                            color = MaterialTheme.colorScheme.inversePrimary,
+                            fontWeight = FontWeight.Medium
+                        )
+                    ) {
+                        append("${field.label}: ")
+                    }
+                    withStyle(SpanStyle(color = Color.White)) {
+                        append(field.value)
+                    }
+                },
+                modifier = Modifier.padding(top = 8.dp),
+                fontSize = 14.sp
+            )
         }
     }
 }
