@@ -27,7 +27,11 @@ private fun Project.configureKotlin() {
  */
 internal fun Project.configureAndroidApp() = configure<ApplicationExtension> {
 
-    compileSdk = BuildSdkInfo.COMPILE_SDK_VERSION
+    compileSdk {
+        version = release(BuildSdkInfo.COMPILE_SDK_VERSION) {
+            minorApiLevel = BuildSdkInfo.COMPILE_SDK_MINOR_API_LEVEL
+        }
+    }
 
     defaultConfig {
         minSdk = BuildSdkInfo.MIN_SDK_VERSION
@@ -63,7 +67,11 @@ internal fun Project.configureAndroidApp() = configure<ApplicationExtension> {
  * Configuration for Android Library
  */
 internal fun Project.configureAndroidLibrary() = configure<LibraryExtension> {
-    compileSdk = BuildSdkInfo.COMPILE_SDK_VERSION
+    compileSdk {
+        version = release(BuildSdkInfo.COMPILE_SDK_VERSION) {
+            minorApiLevel = BuildSdkInfo.COMPILE_SDK_MINOR_API_LEVEL
+        }
+    }
 
     defaultConfig {
         minSdk = BuildSdkInfo.MIN_SDK_VERSION
