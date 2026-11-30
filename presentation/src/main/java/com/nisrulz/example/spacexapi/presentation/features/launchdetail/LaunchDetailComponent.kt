@@ -33,6 +33,8 @@ import coil3.request.crossfade
 import com.nisrulz.example.spacexapi.common.contract.utils.EmptyCallback
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.presentation.R
+import com.nisrulz.example.spacexapi.presentation.features.components.LaunchDetailSection
+import com.nisrulz.example.spacexapi.presentation.features.components.LaunchLinksSection
 import com.nisrulz.example.spacexapi.presentation.features.components.TitleBar
 import com.nisrulz.example.spacexapi.presentation.theme.SpacexAPITheme
 
@@ -127,25 +129,7 @@ fun LaunchDetailSuccessComponent(
                             )
                         Spacer(modifier = Modifier.padding(16.dp))
                     }
-                    if (!details.isNullOrBlank()) {
-                        Text(
-                            text = "Details",
-                            style =
-                                TextStyle(
-                                    color = Color.White,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                        )
-                        Text(
-                            text = getDetailsString(),
-                            style =
-                                TextStyle(
-                                    color = Color.White
-                                )
-                        )
-                        Spacer(modifier = Modifier.padding(16.dp))
-                    }
+                    LaunchDetailSection(title = "Details", description = details)
 
                     Text(
                         text = "Was Successful: ${wasSuccessfulString()}",
@@ -156,6 +140,12 @@ fun LaunchDetailSuccessComponent(
                                 fontWeight = FontWeight.Medium
                             )
                     )
+
+                    LaunchDetailSection(
+                        title = "Additional Information",
+                        fields = extraData.fields
+                    )
+                    LaunchLinksSection(links = extraData.links)
                 }
             }
         }
