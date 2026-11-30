@@ -137,7 +137,6 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 
 # Okhttp
 okhttp-bom = { group = "com.squareup.okhttp3", name = "okhttp-bom", version.ref = "okhttp" }
-okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor" }
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver" }
 
 # Ktor
@@ -214,7 +213,7 @@ core = ["appcompat"]
 compose = ["activity-compose", "ui", "ui-graphics", "ui-tooling-preview", "material3"]
 hilt = ["hilt-android", "hilt-navigation"]
 room = ["room-ktx", "room-runtime"]
-retrofit = ["retrofit-core", "kotlinx-serialization-json", "retrofit2-kotlinx-serialization-converter", "okhttp-logging"]
+retrofit = ["retrofit-core", "kotlinx-serialization-json", "retrofit2-kotlinx-serialization-converter"]
 coil = ["coil-kt", "coil-kt-compose"]
 app-testing = ["androidx-test-ext-junit", "espresso-core", "truth-assertions", "kotlinx-coroutines-test", "turbine", "hilt-android-testing", "ui-test-junit4"]
 mockk = ["mockk-android", "mockk-agent"]
