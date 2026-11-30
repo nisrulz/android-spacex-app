@@ -69,6 +69,9 @@ fun LaunchDetailSuccessComponent(
                         .fillMaxSize()
                         .padding(32.dp)
                 ) {
+                    val formattedDate = getFormattedDate()
+                    val hasLaunchHeading = flight_number > 0 || name.isNotBlank()
+
                     AsyncImage(
                         model =
                             ImageRequest.Builder(LocalContext.current)
@@ -85,37 +88,45 @@ fun LaunchDetailSuccessComponent(
                                 .fillMaxWidth()
                     )
 
-                    Text(
-                        text = "LAUNCH $flight_number",
-                        style =
-                            TextStyle(
-                                color = MaterialTheme.colorScheme.primary,
-                                fontSize = 16.sp,
-                                fontStyle = FontStyle.Italic,
-                                fontWeight = FontWeight.Bold
-                            )
-                    )
-                    Text(
-                        text = name,
-                        style =
-                            TextStyle(
-                                color = MaterialTheme.colorScheme.inversePrimary,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                    )
-                    Spacer(modifier = Modifier.padding(16.dp))
+                    if (flight_number > 0) {
+                        Text(
+                            text = "LAUNCH $flight_number",
+                            style =
+                                TextStyle(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = 16.sp,
+                                    fontStyle = FontStyle.Italic,
+                                    fontWeight = FontWeight.Bold
+                                )
+                        )
+                    }
+                    if (name.isNotBlank()) {
+                        Text(
+                            text = name,
+                            style =
+                                TextStyle(
+                                    color = MaterialTheme.colorScheme.inversePrimary,
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                        )
+                    }
+                    if (hasLaunchHeading) {
+                        Spacer(modifier = Modifier.padding(16.dp))
+                    }
 
-                    Text(
-                        text = "Date: ${getFormattedDate()}",
-                        style =
-                            TextStyle(
-                                color = Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium
+                    if (formattedDate.isNotBlank()) {
+                        Text(
+                            text = "Date: $formattedDate",
+                            style =
+                                TextStyle(
+                                    color = Color.White,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
                             )
-                    )
-                    Spacer(modifier = Modifier.padding(16.dp))
+                        Spacer(modifier = Modifier.padding(16.dp))
+                    }
                     if (!details.isNullOrBlank()) {
                         Text(
                             text = "Details",
