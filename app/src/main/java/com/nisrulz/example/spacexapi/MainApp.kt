@@ -16,7 +16,6 @@ class MainApp :
     override fun onCreate() {
         super.onCreate()
         setupAnrDetector()
-        setupCoilCache(this)
 
         Log.i(TAG, "Network implementation: ${BuildConfig.NETWORK_IMPL}")
         Log.i(TAG, "Storage implementation: ${BuildConfig.STORAGE_IMPL}")

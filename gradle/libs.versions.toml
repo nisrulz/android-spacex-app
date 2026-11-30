@@ -11,16 +11,13 @@ ksp = "2.3.14"
 agp = "9.5.3"
 androidTools = "32.3.1"
 core-ktx = "1.19.1"
-lifecycleVer = "2.11.0"
+lifecycleVer = "2.11.1"
 appcompat = "1.8.0"
-navigation3 = "1.1.5"
+navigation3 = "1.2.2"
 #endregion
 
 # Logs
 timber = "5.0.1"
-
-# Material
-material3 = "1.10.0"
 
 #region ---- Kotlin
 kotlinxCoroutines = "1.11.0"
@@ -58,7 +55,7 @@ sqldelight = "2.4.1"
 #endregion
 
 # Coil
-coil = "2.7.0"
+coil = "3.6.3"
 
 # Testing
 junit = "4.13.2"
@@ -113,8 +110,9 @@ material = { group = "androidx.compose.material", name = "material" }
 material3 = { group = "androidx.compose.material3", name = "material3" }
 
 # Coil
-coil-kt = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
-coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-kt = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
+coil-kt-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 
 # Hilt
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
@@ -216,7 +214,7 @@ compose = ["activity-compose", "ui", "ui-graphics", "ui-tooling-preview", "mater
 hilt = ["hilt-android", "hilt-navigation"]
 room = ["room-ktx", "room-paging", "room-runtime"]
 retrofit = ["retrofit-core", "kotlinx-serialization-json", "retrofit2-kotlinx-serialization-converter"]
-coil = ["coil-kt", "coil-kt-compose"]
+coil = ["coil-kt", "coil-kt-compose", "coil-network-okhttp"]
 app-testing = ["androidx-test-ext-junit", "espresso-core", "truth-assertions", "kotlinx-coroutines-test", "turbine", "hilt-android-testing", "ui-test-junit4"]
 mockk = ["mockk-android", "mockk-agent"]
 testing = ["junit", "testing-core", "truth-assertions", "kotlinx-coroutines-test", "turbine"]
