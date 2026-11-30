@@ -5,12 +5,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -27,10 +29,8 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import com.nisrulz.example.spacexapi.common.contract.utils.EmptyCallback
 import com.nisrulz.example.spacexapi.common.contract.utils.SingleValueCallback
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
-import com.nisrulz.example.spacexapi.presentation.R
 import com.nisrulz.example.spacexapi.presentation.features.components.LaunchInfoItem
 import com.nisrulz.example.spacexapi.presentation.features.components.TitleBar
 import com.nisrulz.example.spacexapi.presentation.theme.SpacexAPITheme
@@ -44,23 +44,26 @@ fun ListOfLaunchesSuccessComponent(
     snackbarHostState: SnackbarHostState,
     launches: LazyPagingItems<LaunchInfo>,
     navigateToDetails: SingleValueCallback<String>,
-    bookmark: SingleValueCallback<LaunchInfo>,
-    navigateToBookmarks: EmptyCallback
+    bookmark: SingleValueCallback<LaunchInfo>
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column {
-            TitleBar(rightNavButtonIcon = R.drawable.bookmarks, rightNavButtonAction = {
-                navigateToBookmarks()
-            })
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            TitleBar()
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 360.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(
+                    horizontal = MaterialTheme.dimens.small,
+                    vertical = MaterialTheme.dimens.small
+                ),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.dimens.small),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.dimens.small)
+            ) {
                 items(
                     count = launches.itemCount,
                     key = launches.itemKey { it.id },
                     contentType = { "launch" }
                 ) { index ->
-                    if (index == 0) {
-                        Spacer(modifier = Modifier.height(MaterialTheme.dimens.small))
-                    }
                     launches[index]?.let { launch ->
                         LaunchInfoItem(
                             modifier = Modifier.animateItem(
@@ -75,13 +78,19 @@ fun ListOfLaunchesSuccessComponent(
                     }
                 }
 
-                item(key = "paging-footer", contentType = "paging-footer") {
-                    when (launches.loadState.append) {
-                        is LoadState.Loading -> CircularProgressIndicator()
-                        is LoadState.Error -> TextButton(onClick = launches::retry) {
-                            Text("Retry")
+                item(
+                    key = "paging-footer",
+                    contentType = "paging-footer",
+                    span = { GridItemSpan(maxLineSpan) }
+                ) {
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        when (launches.loadState.append) {
+                            is LoadState.Loading -> CircularProgressIndicator()
+                            is LoadState.Error -> TextButton(onClick = launches::retry) {
+                                Text("Retry")
+                            }
+                            is LoadState.NotLoading -> Unit
                         }
-                        is LoadState.NotLoading -> Unit
                     }
                 }
             }
@@ -123,7 +132,6 @@ private fun Preview() {
             launches = launches,
             snackbarHostState = SnackbarHostState(),
             navigateToDetails = {},
-            bookmark = { },
-            navigateToBookmarks = {})
+            bookmark = { })
     }
 }

@@ -21,6 +21,7 @@ dependencies {
 
     // Material
     implementation(libs.bundles.material)
+    implementation(libs.material3.adaptive.navigation.suite)
 
     // Kotlin Coroutines
     implementation(libs.kotlinx.coroutines.android)

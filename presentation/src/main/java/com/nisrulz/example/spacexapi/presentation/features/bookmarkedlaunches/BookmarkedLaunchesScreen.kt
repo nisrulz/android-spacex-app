@@ -1,56 +1,111 @@
 package com.nisrulz.example.spacexapi.presentation.features.bookmarkedlaunches
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nisrulz.example.spacexapi.common.contract.utils.EmptyCallback
 import com.nisrulz.example.spacexapi.common.contract.utils.SingleValueCallback
-import com.nisrulz.example.spacexapi.presentation.features.components.EmptyComponent
-import com.nisrulz.example.spacexapi.presentation.features.components.LoadingComponent
 import com.nisrulz.example.spacexapi.presentation.common.UiEvent
+import com.nisrulz.example.spacexapi.presentation.features.components.TitleBar
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun BookmarkedLaunchesScreen(
-    viewModel: BookmarkedLaunchesViewModel = hiltViewModel(),
-    onBackAction: EmptyCallback = {},
-    navigateToDetails: SingleValueCallback<String> = {}
+    navigateToDetails: SingleValueCallback<String> = {},
+    navigateToRocketDetails: SingleValueCallback<String> = {},
+    launchesViewModel: BookmarkedLaunchesViewModel = hiltViewModel(),
+    rocketsViewModel: BookmarkedRocketsViewModel = hiltViewModel()
 ) {
+    val launchesState by launchesViewModel.uiState.collectAsStateWithLifecycle()
+    val rocketsState by rocketsViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
-    LaunchedEffect(viewModel) {
-        viewModel.eventFlow.collectLatest { event ->
+    LaunchedEffect(launchesViewModel) {
+        launchesViewModel.eventFlow.collectLatest { event ->
             when (event) {
-                is UiEvent.ShowSnackBar -> {
-                    snackbarHostState.showSnackbar(
-                        message = event.message
-                    )
-                }
+                is UiEvent.ShowSnackBar -> snackbarHostState.showSnackbar(event.message)
             }
         }
     }
 
-    with(state) {
-        if (isLoading) {
-            LoadingComponent()
-        } else if (data.isEmpty()) {
-            EmptyComponent(message = "No bookmarked launches") {
-                onBackAction()
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TitleBar()
+            TabRow(selectedTabIndex = selectedTab) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("Launches") }
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("Rockets") }
+                )
             }
-        } else {
-            BookmarkedLaunchesListComponent(
-                state = state,
-                snackbarHostState = snackbarHostState,
-                navigateToDetails = navigateToDetails,
-                bookmark = {
-                    viewModel.bookmark(it)
-                },
-                navigateBack = onBackAction)
+
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                if (selectedTab == 0) {
+                    when {
+                        launchesState.isLoading -> LoadingBookmarkState()
+                        launchesState.data.isEmpty() -> BookmarkEmptyState("No bookmarked launches")
+                        else -> BookmarkedLaunchesListComponent(
+                            state = launchesState,
+                            navigateToDetails = navigateToDetails,
+                            bookmark = { launchesViewModel.bookmark(it) }
+                        )
+                    }
+                } else {
+                    when {
+                        rocketsState.isLoading -> LoadingBookmarkState()
+                        rocketsState.error != null -> BookmarkEmptyState(rocketsState.error!!)
+                        rocketsState.rockets.isEmpty() -> BookmarkEmptyState("No bookmarked rockets")
+                        else -> BookmarkedRocketsComponent(
+                            rockets = rocketsState.rockets,
+                            navigateToDetails = navigateToRocketDetails,
+                            onBookmark = { rocketsViewModel.removeBookmark(it) }
+                        )
+                    }
+                }
+            }
         }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun LoadingBookmarkState() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+private fun BookmarkEmptyState(message: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = message, modifier = Modifier.padding(24.dp))
     }
 }

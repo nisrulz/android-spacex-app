@@ -13,5 +13,11 @@ data object Home : NavigationRoute()
 data object Bookmarks : NavigationRoute()
 
 @Serializable
+data object Rockets : NavigationRoute()
+
+@Serializable
 data class Details(val launchId: String) : NavigationRoute()
+
+@Serializable
+data class RocketDetails(val rocketId: String) : NavigationRoute()
 

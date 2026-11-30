@@ -108,6 +108,7 @@ appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "a
 # Material
 material = { group = "androidx.compose.material", name = "material" }
 material3 = { group = "androidx.compose.material3", name = "material3" }
+material3-adaptive-navigation-suite = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite" }
 
 # Coil
 coil-kt = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }

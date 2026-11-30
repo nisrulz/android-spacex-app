@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.nisrulz.example.spacexapi.common.contract.utils.EmptyCallback
 import com.nisrulz.example.spacexapi.common.contract.utils.SingleValueCallback
 import com.nisrulz.example.spacexapi.presentation.features.components.EmptyComponent
 import com.nisrulz.example.spacexapi.presentation.features.components.LoadingComponent
@@ -24,8 +23,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun ListOfLaunchesScreen(
     viewModel: ListOfLaunchesViewModel = hiltViewModel(),
-    navigateToDetails: SingleValueCallback<String>,
-    navigateToBookmarks: EmptyCallback
+    navigateToDetails: SingleValueCallback<String>
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val launches = viewModel.launchPagingFlow.collectAsLazyPagingItems()
@@ -71,7 +69,6 @@ fun ListOfLaunchesScreen(
                 bookmark = { launch ->
                     viewModel.bookmark(launch).invokeOnCompletion { launches.refresh() }
                 },
-                navigateToBookmarks = navigateToBookmarks
             )
         }
     }

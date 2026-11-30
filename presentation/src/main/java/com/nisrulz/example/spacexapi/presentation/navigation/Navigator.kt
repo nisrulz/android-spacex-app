@@ -8,6 +8,22 @@ class Navigator(private val backStack: NavBackStack<NavKey>) {
         backStack.add(key)
     }
 
+    fun navigateTopLevel(key: NavKey) {
+        val existingIndex = backStack.indexOf(key)
+        if (existingIndex >= 0) {
+            while (backStack.lastOrNull() != key) {
+                backStack.removeLastOrNull()
+            }
+        } else {
+            while (backStack.isNotEmpty() && backStack.lastOrNull() !is Home &&
+                backStack.lastOrNull() !is Rockets && backStack.lastOrNull() !is Bookmarks
+            ) {
+                backStack.removeLastOrNull()
+            }
+            backStack.add(key)
+        }
+    }
+
     fun goBack() {
         backStack.removeLastOrNull()
     }
