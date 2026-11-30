@@ -1,5 +1,6 @@
 package com.nisrulz.example.spacexapi.data.repository
 
+import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import com.nisrulz.example.spacexapi.common.contract.utils.NetworkUtils
@@ -15,14 +16,16 @@ class LaunchesRepositoryImpl(
     private val remoteDataSource: RemoteDataSource,
     private val networkUtils: NetworkUtils
 ) : LaunchesRepository {
+    @OptIn(ExperimentalPagingApi::class)
     override fun getPagedLaunches() = Pager(
         config = PagingConfig(pageSize = 20, enablePlaceholders = false),
+        remoteMediator = LaunchesRemoteMediator(
+            remoteDataSource = remoteDataSource,
+            localDataSource = localDataSource,
+        ),
         pagingSourceFactory = {
-            LaunchesPagingSource(
-                remoteDataSource = remoteDataSource,
-                localDataSource = localDataSource
-            )
-        }
+            localDataSource.getPagedLaunches()
+        },
     ).flow
 
     override suspend fun getListOfLaunches(): Flow<List<LaunchInfo>> {
