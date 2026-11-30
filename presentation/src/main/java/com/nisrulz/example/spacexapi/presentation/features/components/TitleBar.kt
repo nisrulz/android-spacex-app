@@ -2,7 +2,6 @@ package com.nisrulz.example.spacexapi.presentation.features.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -10,11 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,32 +57,22 @@ private fun ActionSlot(
     action: EmptyCallback
 ) {
     Box(
-        modifier = Modifier
-            .size(56.dp)
-            .clickable(enabled = icon != -1, onClick = action),
+        modifier = Modifier.size(56.dp),
         contentAlignment = Alignment.Center
     ) {
         if (icon != -1) {
-            Image(
-                painter = painterResource(id = icon),
-                contentDescription = if (icon == R.drawable.back) "Back" else "Action",
-                colorFilter = if (usesThemeTint(icon)) {
-                    ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
-                } else {
-                    null
-                },
-                modifier = Modifier.size(24.dp)
-            )
+            val label = when (icon) {
+                R.drawable.back -> "Back"
+                R.drawable.bookmark -> "Remove bookmark"
+                R.drawable.not_bookmarked -> "Add bookmark"
+                R.drawable.bookmarks -> "Bookmarks"
+                R.drawable.list_all -> "Launches"
+                else -> "Action"
+            }
+            CollectionIconButton(icon = icon, label = label, onClick = action)
         }
     }
 }
-
-private fun usesThemeTint(drawableId: Int): Boolean =
-    drawableId == R.drawable.back ||
-        drawableId == R.drawable.bookmark ||
-        drawableId == R.drawable.not_bookmarked ||
-        drawableId == R.drawable.bookmarks ||
-        drawableId == R.drawable.list_all
 
 @Preview
 @Composable

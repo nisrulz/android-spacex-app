@@ -9,8 +9,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,24 +54,7 @@ fun BookmarksScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             TitleBar()
-            TabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.primary
-            ) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text("Launches") }
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text("Rockets") }
-                )
-            }
+            BookmarkCategorySelector(selectedTab = selectedTab, onSelect = { selectedTab = it })
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 if (selectedTab == 0) {
@@ -101,6 +85,35 @@ fun BookmarksScreen(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
         )
+    }
+}
+
+private val bookmarkCategories = listOf("Launches", "Rockets")
+
+@Composable
+private fun BookmarkCategorySelector(selectedTab: Int, onSelect: (Int) -> Unit) {
+    val palette = MaterialTheme.colorScheme
+    val colors = SegmentedButtonDefaults.colors(
+        activeContainerColor = palette.primary,
+        activeContentColor = palette.onPrimary,
+        activeBorderColor = palette.primary,
+        inactiveContainerColor = palette.surfaceContainerLow,
+        inactiveContentColor = palette.onSurfaceVariant,
+        inactiveBorderColor = palette.outlineVariant
+    )
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)
+    ) {
+        bookmarkCategories.forEachIndexed { index, category ->
+            SegmentedButton(
+                selected = selectedTab == index,
+                onClick = { onSelect(index) },
+                shape = SegmentedButtonDefaults.itemShape(index, bookmarkCategories.size),
+                colors = colors,
+                icon = {},
+                label = { Text(category) }
+            )
+        }
     }
 }
 

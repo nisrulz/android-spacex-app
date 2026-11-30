@@ -38,7 +38,7 @@ import com.nisrulz.example.spacexapi.presentation.R
 private val MaxDetailWidth = 840.dp
 private val MaxArtworkSize = 280.dp
 private val WideArtworkSize = 200.dp
-private val SideBySideHeroWidth = 520.dp
+private val SideBySideHeroWidth = 488.dp
 
 @Composable
 internal fun DetailScreenLayout(
@@ -95,36 +95,42 @@ private fun DetailHero(
     imageDescription: String
 ) {
     val images = imageUrls.filter(String::isNotBlank)
-    if (images.isEmpty()) {
-        DetailHeading(title, eyebrow)
-        return
-    }
+    if (images.isEmpty() && title.isBlank() && eyebrow.isNullOrBlank()) return
 
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val useSideBySideLayout = maxWidth >= SideBySideHeroWidth && images.size == 1
-        val stackedArtworkSize = maxWidth.coerceAtMost(MaxArtworkSize)
-        if (useSideBySideLayout) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                DetailArtwork(
-                    images = images,
-                    imageDescription = imageDescription,
-                    artworkSize = WideArtworkSize,
-                    modifier = Modifier.size(WideArtworkSize)
-                )
+    CollectionPanel(modifier = Modifier.fillMaxWidth()) {
+        if (images.isEmpty()) {
+            Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 DetailHeading(title, eyebrow)
             }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                DetailArtwork(
-                    images = images,
-                    imageDescription = imageDescription,
-                    artworkSize = stackedArtworkSize,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                DetailHeading(title, eyebrow)
+            return@CollectionPanel
+        }
+
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            val useSideBySideLayout = maxWidth >= SideBySideHeroWidth && images.size == 1
+            val stackedArtworkSize = maxWidth.coerceAtMost(MaxArtworkSize)
+            if (useSideBySideLayout) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    DetailArtwork(
+                        images = images,
+                        imageDescription = imageDescription,
+                        artworkSize = WideArtworkSize,
+                        modifier = Modifier.size(WideArtworkSize)
+                    )
+                    DetailHeading(title, eyebrow)
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    DetailArtwork(
+                        images = images,
+                        imageDescription = imageDescription,
+                        artworkSize = stackedArtworkSize,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    DetailHeading(title, eyebrow)
+                }
             }
         }
     }
@@ -136,11 +142,7 @@ private fun DetailHeading(title: String, eyebrow: String?) {
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!eyebrow.isNullOrBlank()) {
-            Text(
-                text = eyebrow,
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelLarge
-            )
+            CollectionBadge(label = eyebrow)
         }
         if (title.isNotBlank()) {
             Text(
@@ -173,14 +175,16 @@ private fun DetailArtwork(
                     .crossfade(true)
                     .build()
             }
-            AsyncImage(
-                model = request,
-                placeholder = placeholder,
-                error = placeholder,
-                contentDescription = imageDescription,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(artworkSize)
-            )
+            OrbitalArtworkFrame(Modifier.size(artworkSize)) {
+                AsyncImage(
+                    model = request,
+                    placeholder = placeholder,
+                    error = placeholder,
+                    contentDescription = imageDescription,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().padding(18.dp)
+                )
+            }
         }
     }
 }

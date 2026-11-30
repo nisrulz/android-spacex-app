@@ -4,24 +4,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -53,8 +52,10 @@ fun CollectionInfoCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(MaterialTheme.dimens.small),
+            .padding(MaterialTheme.dimens.small)
+            .shadow(2.dp, MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
+        border = collectionPanelBorder(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface
@@ -83,7 +84,7 @@ fun CollectionInfoCard(
             CollectionBookmarkButton(
                 isBookmarked = isBookmarked,
                 onBookmark = onBookmark,
-                modifier = Modifier.align(Alignment.TopEnd)
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
             )
         }
     }
@@ -108,15 +109,17 @@ private fun CollectionArtwork(
     }
     val placeholder = painterResource(R.drawable.placeholder)
 
-    AsyncImage(
-        model = imageRequest,
-        placeholder = placeholder,
-        error = placeholder,
-        fallback = placeholder,
-        contentDescription = imageDescription.takeIf { imageRequest != null },
-        contentScale = ContentScale.Fit,
-        modifier = modifier.padding(horizontal = MaterialTheme.dimens.medium)
-    )
+    OrbitalArtworkFrame(modifier.padding(horizontal = MaterialTheme.dimens.small)) {
+        AsyncImage(
+            model = imageRequest,
+            placeholder = placeholder,
+            error = placeholder,
+            fallback = placeholder,
+            contentDescription = imageDescription.takeIf { imageRequest != null },
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize().padding(12.dp)
+        )
+    }
 }
 
 @Composable
@@ -135,13 +138,8 @@ private fun CollectionCardText(
         ),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.dimens.extraSmall)
     ) {
-        Text(
-            text = eyebrow,
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        CollectionBadge(
+            label = eyebrow,
             modifier = Modifier.padding(end = BookmarkButtonWidth)
         )
         Text(
@@ -180,11 +178,5 @@ private fun CollectionBookmarkButton(
 ) {
     val icon = if (isBookmarked) R.drawable.bookmark else R.drawable.not_bookmarked
     val actionDescription = if (isBookmarked) "Remove bookmark" else "Add bookmark"
-    IconButton(onClick = onBookmark, modifier = modifier) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = actionDescription,
-            tint = MaterialTheme.colorScheme.primary
-        )
-    }
+    CollectionIconButton(icon, actionDescription, onBookmark, modifier)
 }
