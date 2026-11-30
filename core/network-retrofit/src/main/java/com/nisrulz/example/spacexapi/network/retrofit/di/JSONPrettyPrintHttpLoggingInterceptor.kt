@@ -38,7 +38,7 @@ internal class JSONPrettyPrintHttpLoggingInterceptor(
             } catch (_: Exception) {
                 bodyString
             }
-            Log.d(LOG_TAG, formatted)
+            Log.d(LOG_TAG, formatted.replace("\\/", "/"))
         }
         Log.d(LOG_TAG, "<-- END HTTP")
 
