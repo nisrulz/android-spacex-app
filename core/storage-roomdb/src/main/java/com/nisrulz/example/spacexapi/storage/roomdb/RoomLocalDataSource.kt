@@ -1,7 +1,11 @@
 package com.nisrulz.example.spacexapi.storage.roomdb
 
+import androidx.paging.PagingSource
+import androidx.paging.map
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
+import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
+import com.nisrulz.example.spacexapi.storage.roomdb.entity.LaunchesRemoteStateEntity
 import com.nisrulz.example.spacexapi.storage.roomdb.mapper.toDomainModel
 import com.nisrulz.example.spacexapi.storage.roomdb.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.storage.roomdb.mapper.toEntity
@@ -18,6 +22,35 @@ class RoomLocalDataSource @Inject constructor(
         return dao.getAll().map { entities ->
             entities.toDomainModelList()
         }
+    }
+
+    override fun getPagedLaunches(): PagingSource<Int, LaunchInfo> {
+        return dao.getPagedLaunches().map { it.toDomainModel() }
+    }
+
+    override suspend fun getLaunchCount(): Int = dao.getLaunchCount()
+
+    override suspend fun getLaunchesRemoteState(): LaunchesRemoteState? {
+        return dao.getRemoteState(LaunchesRemoteStateEntity.LAUNCHES_KEY)?.let {
+            LaunchesRemoteState(nextOffset = it.nextOffset, endReached = it.endReached)
+        }
+    }
+
+    override suspend fun saveLaunchPage(
+        items: List<LaunchInfo>,
+        offset: Int,
+        state: LaunchesRemoteState,
+        replaceExisting: Boolean,
+    ) {
+        val entities = items.mapIndexed { index, launch -> launch.toEntity(position = offset + index) }
+        dao.saveLaunchPage(
+            items = entities,
+            state = LaunchesRemoteStateEntity(
+                nextOffset = state.nextOffset,
+                endReached = state.endReached,
+            ),
+            replaceExisting = replaceExisting,
+        )
     }
 
     override fun getAllBookmarked(): Flow<List<LaunchInfo>> {
@@ -37,19 +70,24 @@ class RoomLocalDataSource @Inject constructor(
     }
 
     override suspend fun insert(launchInfo: LaunchInfo) {
-        dao.insert(launchInfo.toEntity())
+        dao.insertPreservingFeedMetadata(launchInfo.toEntity())
     }
 
     override suspend fun insertAll(launchInfoList: List<LaunchInfo>) {
-        dao.insertAll(launchInfoList.toEntityList())
+        dao.insertAllPreservingFeedMetadata(launchInfoList.toEntityList())
     }
 
     override suspend fun replaceAllPreservingBookmarks(launchInfoList: List<LaunchInfo>) {
-        dao.replaceAllPreservingBookmarks(launchInfoList.toEntityList())
+        val entities = launchInfoList.mapIndexed { index, launch -> launch.toEntity(index) }
+        dao.saveLaunchPage(
+            items = entities,
+            state = LaunchesRemoteStateEntity(nextOffset = entities.size, endReached = true),
+            replaceExisting = true,
+        )
     }
 
     override suspend fun update(launchInfo: LaunchInfo) {
-        dao.update(launchInfo.toEntity())
+        dao.updatePreservingFeedMetadata(launchInfo.toEntity())
     }
 
     override suspend fun delete(launchInfo: LaunchInfo) {

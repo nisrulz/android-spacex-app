@@ -16,7 +16,10 @@ fun LaunchInfoEntity.toDomainModel(): LaunchInfo {
     )
 }
 
-fun LaunchInfo.toEntity(): LaunchInfoEntity {
+fun LaunchInfo.toEntity(
+    position: Long = 0L,
+    isInLaunchFeed: Long = 1L,
+): LaunchInfoEntity {
     return LaunchInfoEntity(
         id = id,
         date_local = date_local,
@@ -25,7 +28,9 @@ fun LaunchInfo.toEntity(): LaunchInfoEntity {
         logo = logo,
         name = name,
         success = if (success) 1L else 0L,
-        isBookmarked = if (isBookmarked) 1L else 0L
+        isBookmarked = if (isBookmarked) 1L else 0L,
+        position = position,
+        isInLaunchFeed = isInLaunchFeed,
     )
 }
 

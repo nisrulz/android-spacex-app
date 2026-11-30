@@ -16,7 +16,7 @@ fun LaunchInfoEntity.toDomainModel(): LaunchInfo {
     )
 }
 
-fun LaunchInfo.toEntity(): LaunchInfoEntity {
+fun LaunchInfo.toEntity(position: Int = 0, isInLaunchFeed: Boolean = true): LaunchInfoEntity {
     return LaunchInfoEntity(
         date_local = date_local,
         details = details,
@@ -25,7 +25,9 @@ fun LaunchInfo.toEntity(): LaunchInfoEntity {
         logo = logo,
         name = name,
         success = success,
-        isBookmarked = isBookmarked
+        isBookmarked = isBookmarked,
+        position = position,
+        isInLaunchFeed = isInLaunchFeed,
     )
 }
 
@@ -33,6 +35,6 @@ fun List<LaunchInfoEntity>.toDomainModelList(): List<LaunchInfo> {
     return map { it.toDomainModel() }
 }
 
-fun List<LaunchInfo>.toEntityList(): List<LaunchInfoEntity> {
-    return map { it.toEntity() }
+fun List<LaunchInfo>.toEntityList(startPosition: Int = 0): List<LaunchInfoEntity> {
+    return mapIndexed { index, launchInfo -> launchInfo.toEntity(startPosition + index) }
 }

@@ -10,5 +10,6 @@ android {
 
 dependencies {
     api(projects.domain)
+    api(libs.paging.common)
     implementation(libs.kotlinx.coroutines.android)
 }

@@ -150,6 +150,7 @@ ktor-serialization-json = { group = "io.ktor", name = "ktor-serialization-kotlin
 # Room
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 
 # Paging
@@ -161,6 +162,7 @@ paging-compose = { group = "androidx.paging", name = "paging-compose", version.r
 sqldelight-android-driver = { group = "app.cash.sqldelight", name = "android-driver", version.ref = "sqldelight" }
 sqldelight-coroutines = { group = "app.cash.sqldelight", name = "coroutines-extensions", version.ref = "sqldelight" }
 sqldelight-gradle-plugin = { group = "app.cash.sqldelight", name = "gradle-plugin", version.ref = "sqldelight" }
+sqldelight-paging3 = { group = "app.cash.sqldelight", name = "androidx-paging3-extensions", version.ref = "sqldelight" }
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -212,7 +214,7 @@ material = ["material", "material3"]
 core = ["appcompat"]
 compose = ["activity-compose", "ui", "ui-graphics", "ui-tooling-preview", "material3"]
 hilt = ["hilt-android", "hilt-navigation"]
-room = ["room-ktx", "room-runtime"]
+room = ["room-ktx", "room-paging", "room-runtime"]
 retrofit = ["retrofit-core", "kotlinx-serialization-json", "retrofit2-kotlinx-serialization-converter"]
 coil = ["coil-kt", "coil-kt-compose"]
 app-testing = ["androidx-test-ext-junit", "espresso-core", "truth-assertions", "kotlinx-coroutines-test", "turbine", "hilt-android-testing", "ui-test-junit4"]

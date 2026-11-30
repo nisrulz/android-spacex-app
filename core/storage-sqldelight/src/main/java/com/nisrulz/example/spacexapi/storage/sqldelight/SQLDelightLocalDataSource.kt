@@ -1,13 +1,17 @@
 package com.nisrulz.example.spacexapi.storage.sqldelight
 
+import androidx.paging.PagingSource
+import androidx.paging.map
+import app.cash.sqldelight.android.paging3.QueryPagingSource
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
+import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toDomainModel
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.storage.sqldelight.mapper.toEntity
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOneOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +28,53 @@ class SQLDelightLocalDataSource(
             .asFlow()
             .mapToList(Dispatchers.IO)
             .map { it.toDomainModelList() }
+    }
+
+    override fun getPagedLaunches(): PagingSource<Int, LaunchInfo> {
+        return QueryPagingSource(
+            countQuery = queries.selectLaunchCount(),
+            transacter = database,
+            context = Dispatchers.IO,
+            queryProvider = { limit, offset ->
+                queries.selectPaged(limit = limit.toLong(), offset = offset.toLong())
+            },
+        ).map { it.toDomainModel() }
+    }
+
+    override suspend fun getLaunchCount(): Int = queries.selectLaunchCount().executeAsOne().toInt()
+
+    override suspend fun getLaunchesRemoteState(): LaunchesRemoteState? {
+        return queries.selectRemoteState().executeAsOneOrNull()?.let { state ->
+            LaunchesRemoteState(
+                nextOffset = state.nextOffset.toInt(),
+                endReached = state.endReached == 1L,
+            )
+        }
+    }
+
+    override suspend fun saveLaunchPage(
+        items: List<LaunchInfo>,
+        offset: Int,
+        state: LaunchesRemoteState,
+        replaceExisting: Boolean,
+    ) {
+        database.transaction {
+            val bookmarkedIds = queries.selectBookmarkedIds().executeAsList().toSet()
+            if (replaceExisting) {
+                queries.deactivateLaunchFeed()
+                queries.deleteUnbookmarked()
+            }
+            items.forEachIndexed { index, launch ->
+                val entity = launch.toEntity(position = (offset + index).toLong()).copy(
+                    isBookmarked = if (launch.isBookmarked || launch.id in bookmarkedIds) 1L else 0L,
+                )
+                insert(entity)
+            }
+            queries.saveRemoteState(
+                nextOffset = state.nextOffset.toLong(),
+                endReached = if (state.endReached) 1L else 0L,
+            )
+        }
     }
 
     override fun getAllBookmarked(): Flow<List<LaunchInfo>> {
@@ -45,57 +96,20 @@ class SQLDelightLocalDataSource(
     }
 
     override suspend fun insert(launchInfo: LaunchInfo) {
-        val entity = launchInfo.toEntity()
-        queries.insertOrReplace(
-            id = entity.id,
-            date_local = entity.date_local,
-            details = entity.details,
-            flight_number = entity.flight_number,
-            logo = entity.logo,
-            name = entity.name,
-            success = entity.success,
-            isBookmarked = entity.isBookmarked
-        )
+        database.transaction { insertPreservingFeedMetadata(launchInfo) }
     }
 
     override suspend fun insertAll(launchInfoList: List<LaunchInfo>) {
-        database.transaction {
-            launchInfoList.forEach { launchInfo ->
-                val entity = launchInfo.toEntity()
-                queries.insertOrReplace(
-                    id = entity.id,
-                    date_local = entity.date_local,
-                    details = entity.details,
-                    flight_number = entity.flight_number,
-                    logo = entity.logo,
-                    name = entity.name,
-                    success = entity.success,
-                    isBookmarked = entity.isBookmarked
-                )
-            }
-        }
+        database.transaction { launchInfoList.forEach { insertPreservingFeedMetadata(it) } }
     }
 
     override suspend fun replaceAllPreservingBookmarks(launchInfoList: List<LaunchInfo>) {
-        database.transaction {
-            val bookmarkedIds = queries.selectBookmarkedIds().executeAsList().toSet()
-            queries.deleteAll()
-            launchInfoList.forEach { launchInfo ->
-                val entity = launchInfo.toEntity().let {
-                    it.copy(isBookmarked = if (it.id in bookmarkedIds) 1L else 0L)
-                }
-                queries.insertOrReplace(
-                    id = entity.id,
-                    date_local = entity.date_local,
-                    details = entity.details,
-                    flight_number = entity.flight_number,
-                    logo = entity.logo,
-                    name = entity.name,
-                    success = entity.success,
-                    isBookmarked = entity.isBookmarked
-                )
-            }
-        }
+        saveLaunchPage(
+            items = launchInfoList,
+            offset = 0,
+            state = LaunchesRemoteState(nextOffset = launchInfoList.size, endReached = true),
+            replaceExisting = true,
+        )
     }
 
     override suspend fun update(launchInfo: LaunchInfo) {
@@ -108,7 +122,7 @@ class SQLDelightLocalDataSource(
             name = entity.name,
             success = entity.success,
             isBookmarked = entity.isBookmarked,
-            id = entity.id
+            id = entity.id,
         )
     }
 
@@ -117,6 +131,35 @@ class SQLDelightLocalDataSource(
     }
 
     override suspend fun deleteAll() {
-        queries.deleteAll()
+        database.transaction {
+            queries.deleteAll()
+            queries.deleteRemoteState()
+        }
+    }
+
+    private fun insertPreservingFeedMetadata(launchInfo: LaunchInfo) {
+        val previous = queries.selectById(launchInfo.id).executeAsOneOrNull()
+        val entity = launchInfo.toEntity(
+            position = previous?.position ?: queries.selectNextPosition().executeAsOne(),
+            isInLaunchFeed = previous?.isInLaunchFeed ?: 1L,
+        ).copy(
+            isBookmarked = if (launchInfo.isBookmarked || previous?.isBookmarked == 1L) 1L else 0L,
+        )
+        insert(entity)
+    }
+
+    private fun insert(entity: LaunchInfoEntity) {
+        queries.insertOrReplace(
+            id = entity.id,
+            date_local = entity.date_local,
+            details = entity.details,
+            flight_number = entity.flight_number,
+            logo = entity.logo,
+            name = entity.name,
+            success = entity.success,
+            isBookmarked = entity.isBookmarked,
+            position = entity.position,
+            isInLaunchFeed = entity.isInLaunchFeed,
+        )
     }
 }

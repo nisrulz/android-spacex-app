@@ -1,10 +1,24 @@
 package com.nisrulz.example.spacexapi.storage
 
+import androidx.paging.PagingSource
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import kotlinx.coroutines.flow.Flow
 
 interface LocalDataSource {
     fun getAll(): Flow<List<LaunchInfo>>
+
+    fun getPagedLaunches(): PagingSource<Int, LaunchInfo>
+
+    suspend fun getLaunchCount(): Int
+
+    suspend fun getLaunchesRemoteState(): LaunchesRemoteState?
+
+    suspend fun saveLaunchPage(
+        items: List<LaunchInfo>,
+        offset: Int,
+        state: LaunchesRemoteState,
+        replaceExisting: Boolean,
+    )
 
     fun getAllBookmarked(): Flow<List<LaunchInfo>>
 
