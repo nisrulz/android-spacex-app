@@ -49,6 +49,13 @@ fun LaunchInfoItem(
     val formattedDate = remember(launchInfo.date_local, configuration) {
         launchInfo.getFormattedDate()
     }
+    val imageRequest = remember(context, launchInfo.logo) {
+        ImageRequest.Builder(context)
+            .data(launchInfo.logo)
+            .crossfade(true)
+            .size(400) // Limit image size for better performance
+            .build()
+    }
 
     ElevatedCard(
         modifier = modifier
@@ -64,11 +71,7 @@ fun LaunchInfoItem(
     ) {
         Row {
             AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(launchInfo.logo)
-                    .crossfade(true)
-                    .size(400) // Limit image size for better performance
-                    .build(),
+                model = imageRequest,
                 placeholder = painterResource(R.drawable.placeholder),
                 contentDescription = stringResource(R.string.logo_description),
                 contentScale = ContentScale.Crop,
