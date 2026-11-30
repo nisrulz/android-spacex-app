@@ -50,6 +50,7 @@ ktor = "3.6.2"
 
 #region ---- Room
 room = "2.8.5"
+paging = "3.5.3"
 #endregion
 
 #region ---- SQLDelight
@@ -151,6 +152,11 @@ ktor-serialization-json = { group = "io.ktor", name = "ktor-serialization-kotlin
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+
+# Paging
+paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
+paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
+paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 
 # SQLDelight
 sqldelight-android-driver = { group = "app.cash.sqldelight", name = "android-driver", version.ref = "sqldelight" }

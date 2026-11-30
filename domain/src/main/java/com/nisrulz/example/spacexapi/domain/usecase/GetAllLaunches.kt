@@ -9,4 +9,6 @@ class GetAllLaunches
         private val repository: LaunchesRepository,
     ) {
         suspend operator fun invoke() = repository.getListOfLaunches()
+
+        fun paged() = repository.getPagedLaunches()
     }

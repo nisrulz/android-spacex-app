@@ -10,17 +10,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.nisrulz.example.spacexapi.common.contract.utils.EmptyCallback
 import com.nisrulz.example.spacexapi.common.contract.utils.SingleValueCallback
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
@@ -29,13 +35,14 @@ import com.nisrulz.example.spacexapi.presentation.features.components.LaunchInfo
 import com.nisrulz.example.spacexapi.presentation.features.components.TitleBar
 import com.nisrulz.example.spacexapi.presentation.theme.SpacexAPITheme
 import com.nisrulz.example.spacexapi.presentation.theme.dimens
+import kotlinx.coroutines.flow.flowOf
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ListOfLaunchesSuccessComponent(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState,
-    state: ListOfLaunchesViewModel.ListUiState,
+    launches: LazyPagingItems<LaunchInfo>,
     navigateToDetails: SingleValueCallback<String>,
     bookmark: SingleValueCallback<LaunchInfo>,
     navigateToBookmarks: EmptyCallback
@@ -46,23 +53,35 @@ fun ListOfLaunchesSuccessComponent(
                 navigateToBookmarks()
             })
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                itemsIndexed(
-                    items = state.data,
-                    key = { _, item -> item.id } // Stable key for better performance
-                ) { index, item ->
+                items(
+                    count = launches.itemCount,
+                    key = launches.itemKey { it.id }
+                ) { index ->
                     if (index == 0) {
                         Spacer(modifier = Modifier.height(MaterialTheme.dimens.small))
                     }
-                    LaunchInfoItem(
-                        modifier = Modifier.animateItem(
-                            fadeInSpec = tween(
-                                durationMillis = 250, easing = LinearOutSlowInEasing
-                            )
-                        ),
-                        launchInfo = item,
-                        onClick = navigateToDetails,
-                        onBookmark = bookmark
-                    )
+                    launches[index]?.let { launch ->
+                        LaunchInfoItem(
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = tween(
+                                    durationMillis = 250, easing = LinearOutSlowInEasing
+                                )
+                            ),
+                            launchInfo = launch,
+                            onClick = navigateToDetails,
+                            onBookmark = bookmark
+                        )
+                    }
+                }
+
+                item {
+                    when (launches.loadState.append) {
+                        is LoadState.Loading -> CircularProgressIndicator()
+                        is LoadState.Error -> TextButton(onClick = launches::retry) {
+                            Text("Retry")
+                        }
+                        is LoadState.NotLoading -> Unit
+                    }
                 }
             }
         }
@@ -91,12 +110,16 @@ private fun Preview() {
         isBookmarked = false
     )
     SpacexAPITheme {
-        ListOfLaunchesSuccessComponent(
-            state = ListOfLaunchesViewModel.ListUiState(
-                data = listOf(
-                    testLaunchInfo, testLaunchInfo.copy(name = "Name 2")
+        val launches = flowOf(
+            PagingData.from(
+                listOf(
+                    testLaunchInfo,
+                    testLaunchInfo.copy(name = "Name 2")
                 )
-            ),
+            )
+        ).collectAsLazyPagingItems()
+        ListOfLaunchesSuccessComponent(
+            launches = launches,
             snackbarHostState = SnackbarHostState(),
             navigateToDetails = {},
             bookmark = { },

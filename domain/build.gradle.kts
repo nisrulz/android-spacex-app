@@ -11,3 +11,7 @@ plugins {
 android {
     namespace = "${ApplicationInfo.BASE_NAMESPACE}.domain"
 }
+
+dependencies {
+    api(libs.paging.common)
+}

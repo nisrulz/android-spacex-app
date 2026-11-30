@@ -29,4 +29,7 @@ dependencies {
 
     // Lifecycle
     implementation(libs.lifecycle.viewmodel.ktx)
+
+    // Paging
+    implementation(libs.paging.runtime)
 }

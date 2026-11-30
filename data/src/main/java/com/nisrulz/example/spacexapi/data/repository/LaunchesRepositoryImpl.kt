@@ -1,5 +1,7 @@
 package com.nisrulz.example.spacexapi.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import com.nisrulz.example.spacexapi.common.contract.utils.NetworkUtils
 import com.nisrulz.example.spacexapi.data.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
@@ -13,6 +15,16 @@ class LaunchesRepositoryImpl(
     private val remoteDataSource: RemoteDataSource,
     private val networkUtils: NetworkUtils
 ) : LaunchesRepository {
+    override fun getPagedLaunches() = Pager(
+        config = PagingConfig(pageSize = 20, enablePlaceholders = false),
+        pagingSourceFactory = {
+            LaunchesPagingSource(
+                remoteDataSource = remoteDataSource,
+                localDataSource = localDataSource
+            )
+        }
+    ).flow
+
     override suspend fun getListOfLaunches(): Flow<List<LaunchInfo>> {
         if (networkUtils.isInternetAvailable()) {
             runCatching {

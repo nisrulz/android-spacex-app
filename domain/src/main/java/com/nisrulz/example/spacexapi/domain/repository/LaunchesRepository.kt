@@ -1,10 +1,13 @@
 package com.nisrulz.example.spacexapi.domain.repository
 
+import androidx.paging.PagingData
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import kotlinx.coroutines.flow.Flow
 
 interface LaunchesRepository {
     suspend fun getListOfLaunches(): Flow<List<LaunchInfo>>
+
+    fun getPagedLaunches(): Flow<PagingData<LaunchInfo>>
 
     suspend fun getAllBookmarked(): Flow<List<LaunchInfo>>
 
