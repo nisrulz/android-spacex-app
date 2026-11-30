@@ -3,6 +3,7 @@ package server
 import (
 	"embed"
 	"encoding/json"
+	"io/fs"
 	"log"
 	"math"
 	"net/http"
@@ -10,8 +11,10 @@ import (
 	"strings"
 )
 
-//go:embed data/*.json
+//go:embed data
 var dataFS embed.FS
+
+var imagesFS fs.FS
 
 // ─── Data types ───────────────────────────────────────────────────────────
 
@@ -95,6 +98,12 @@ func mustParse(path string, target any) {
 }
 
 func init() {
+	var err error
+	imagesFS, err = fs.Sub(dataFS, "data/images")
+	if err != nil {
+		log.Fatalf("Failed to open embedded images: %v", err)
+	}
+
 	// Load data
 	mustParse("data/launches_v5.json", &launchesV5)
 	mustParse("data/launches_v4.json", &launchesV4)

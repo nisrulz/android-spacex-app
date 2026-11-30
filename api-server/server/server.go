@@ -23,9 +23,14 @@ func registerResourceRoutes(mux *http.ServeMux, prefix string, handler http.Hand
 	mux.HandleFunc(prefix, handler)
 }
 
+func registerImageRoutes(mux *http.ServeMux) {
+	mux.Handle("/images/", http.StripPrefix("/images/", http.FileServer(http.FS(imagesFS))))
+}
+
 // ListenAndServe creates the mux, registers all routes, wraps with CORS, and listens.
 func ListenAndServe(addr string) error {
 	mux := http.NewServeMux()
+	registerImageRoutes(mux)
 
 	// Launches v5 — all subroutes (/{id}, /latest, /next, /past, /upcoming, /query)
 	mux.HandleFunc("/v5/launches/", handleV5Launches)
@@ -74,6 +79,7 @@ func ListenAndServe(addr string) error {
 // ListenAndServeTLS creates the mux, registers all routes, wraps with CORS, and listens on TLS.
 func ListenAndServeTLS(addr, certFile, keyFile string) error {
 	mux := http.NewServeMux()
+	registerImageRoutes(mux)
 
 	// Launches v5 — all subroutes (/{id}, /latest, /next, /past, /upcoming, /query)
 	mux.HandleFunc("/v5/launches/", handleV5Launches)
