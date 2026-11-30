@@ -10,8 +10,12 @@ android-spacex-app/
 │   ├── analytics/                # Analytics tracking
 │   ├── common/                   # Shared utilities and base classes
 │   ├── logger/                   # Logging framework
-│   ├── network-retrofit/         # Retrofit networking layer, API interfaces, DTOs
-│   └── storage-roomdb/           # Room database, DAOs, entities
+│   ├── network/                  # Network data source contracts and DTOs
+│   ├── network-retrofit/         # Retrofit implementation
+│   ├── network-ktor/             # Ktor implementation
+│   ├── storage/                  # Local data source contract
+│   ├── storage-roomdb/           # Room implementation
+│   └── storage-sqldelight/       # SQLDelight implementation
 ├── data/                         # Repository layer (implements domain contracts)
 ├── domain/                       # Domain layer (entities, use cases, repository interfaces)
 ├── presentation/                 # Compose UI layer (screens, view models, navigation)
@@ -22,9 +26,12 @@ android-spacex-app/
 └── docs/                         # Documentation
 ```
 
-## Architecture Pattern: Clean Architecture + Offline First
+## Architecture Pattern: Clean Architecture + Cached Paging
 
-The app follows **Clean Architecture** with an **Offline First** data strategy.
+The app follows **Clean Architecture**. The launch list uses Paging 3 to load
+network pages and stores them locally for fallback when a page request fails.
+`NETWORK_IMPL` selects Retrofit or Ktor, and `STORAGE_IMPL` selects Room or
+SQLDelight.
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -41,19 +48,23 @@ The app follows **Clean Architecture** with an **Offline First** data strategy.
 │  Module: data/                                   │
 ├──────────────────┬──────────────────────────────┤
 │   Network Source │   Local Source               │
-│   (Retrofit)     │   (Room DB)                  │
-│   core/network-  │   core/storage-roomdb/       │
-│   retrofit/      │                              │
+│   (Retrofit or   │   (Room or SQLDelight)       │
+│    Ktor)         │                              │
+│   core/network-* │   core/storage-*             │
 └──────────────────┴──────────────────────────────┘
 ```
 
 ### Data flow
 
-1. **Repository** (in `data/`) implements domain-layer interfaces
-2. On data request, repository returns cached data from **Room DB** immediately
-3. Simultaneously, it fetches fresh data from the **network** (Retrofit → Go API server)
-4. Network response is saved to Room DB and emitted to the UI via `Flow`
-5. UI observes the `Flow` from the repository and renders the current state
+1. `LaunchesRepositoryImpl` exposes a Paging 3 `Pager` with a page size of 20.
+2. `LaunchesPagingSource` requests pages from the selected network implementation
+   and maps the response to domain models.
+3. Each successful page is saved to the selected local database, preserving
+   bookmark state.
+4. If a page request fails, the paging source serves the requested range from
+   locally cached launches when available.
+5. `ListOfLaunchesViewModel` caches the paging flow in `viewModelScope`, and
+   Compose collects it with `collectAsLazyPagingItems()`.
 
 ### API server integration
 
@@ -63,9 +74,9 @@ The upstream `r-spacex/SpaceX-API` was archived. A [local Go API server](../docs
 
 ```
 Android app
-  → okhttp3 (core/network-retrofit/)
-    → Retrofit (SpaceXLaunchesApi interface)
-      → HTTP GET https://<host>:8443/v5/launches
+  → Paging 3 (`Pager` → `LaunchesPagingSource`)
+    → selected network implementation (Retrofit or Ktor)
+      → HTTP POST https://<host>:8443/v5/launches/query
         → Go API server (api-server/) ← auto-detects certs/ for TLS
 ```
 
@@ -79,8 +90,13 @@ Android app
 ```
 app → presentation → data → domain
                       ↓         ↑
+                 core/network
                  core/network-retrofit
+                 core/network-ktor
+                 core/storage
                  core/storage-roomdb
+                 core/storage-sqldelight
+                 core/storage-sqldelight-hilt
                  core/common
                  core/analytics
                  core/logger
@@ -116,12 +132,15 @@ app → presentation → data → domain
 - [Jetpack Compose Navigation](https://developer.android.com/jetpack/compose/navigation)
 
 ### Networking
-- [Retrofit](https://square.github.io/retrofit/) (REST client)
+- [Retrofit](https://square.github.io/retrofit/) or [Ktor](https://ktor.io/docs/client-create-new-application.html), selected with `NETWORK_IMPL`
 - [OkHttp](https://square.github.io/okhttp/) (Networking client)
 - [KotlinX Serialization](https://github.com/Kotlin/kotlinx.serialization/tree/master) (JSON serialization)
 
 ### Local Persistence
-- [Room DB](https://developer.android.com/training/data-storage/room) (SQLite ORM)
+- [Room](https://developer.android.com/training/data-storage/room) or SQLDelight, selected with `STORAGE_IMPL`
+
+### Pagination
+- [Paging 3](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) for loading the launch feed in pages
 
 ### Image
 - [Coil](https://coil-kt.github.io/coil/) (Image loading libary)
@@ -140,7 +159,7 @@ app → presentation → data → domain
 
 ## App Pattern Highlights
 
-- [Offline first](https://developer.android.com/topic/architecture/data-layer/offline-first) — cache then network data strategy
+- Cached paging — successful network pages are persisted locally and used as fallback when a page request fails
 - [Clean Architecture](https://developer.android.com/topic/architecture) — `domain/` → `data/` → `presentation/` layers
 - [Repository Pattern](https://developer.android.com/topic/architecture/data-layer) — `data/` implements `domain/` interfaces
 - [Use Cases](https://developer.android.com/topic/architecture/domain-layer) — single-responsibility interactors in `domain/`
@@ -150,7 +169,7 @@ app → presentation → data → domain
 - [Delegation](https://kotlinlang.org/docs/delegation.html) — Kotlin `by` keyword for delegation patterns
 - [Multibindings with Hilt](https://dagger.dev/dev-guide/multibindings.html) — pluggable module contributions
 - [Convention Plugins](https://github.com/nisrulz/android-spacex-app/pull/29/commits/2e05a6c3fa972cd29c89a28cb5a735aa073d4f43) — `build-logic/` for shared Gradle config
-- [Caching](https://developer.android.com/topic/architecture/data-layer/offline-first) — Room DB for offline-first, OkHttp for network cache
+- [Paging 3](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) — network-backed launch feed with local page fallback
 - [GitHub Actions](https://docs.github.com/en/actions) | [Workflows used](.github/workflows) — CI/CD pipeline
 
 ## Build System
