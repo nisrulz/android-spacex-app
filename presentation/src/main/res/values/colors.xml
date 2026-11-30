@@ -1,3 +1,5 @@
 <resources>
-    <color name="logo_text">#1C1B1F</color>
+    <color name="app_background_light">#F8F5FF</color>
+    <color name="app_background_dark">#211D33</color>
+    <color name="logo_text">#241D33</color>
 </resources>

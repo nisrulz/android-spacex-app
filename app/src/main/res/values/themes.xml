@@ -2,6 +2,6 @@
 <resources>
 
     <style name="Theme.SpacexAPI" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FFFBFE</item>
+        <item name="android:windowBackground">@color/app_background_light</item>
     </style>
 </resources>

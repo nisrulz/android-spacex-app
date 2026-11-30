@@ -8,7 +8,10 @@ import androidx.compose.animation.togetherWith
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
@@ -56,13 +59,30 @@ fun AppNavigation() {
         if (isDetail) navigationState.hide() else navigationState.show()
     }
 
+    val palette = MaterialTheme.colorScheme
+    val navigationItemColors = ShortNavigationBarItemDefaults.colors(
+        selectedIndicatorColor = palette.primary,
+        selectedIconColor = palette.onPrimary,
+        selectedTextColorTopIconPosition = palette.onSurface,
+        selectedTextColorStartIconPosition = palette.onPrimary,
+        unselectedIconColor = palette.onSurfaceVariant,
+        unselectedTextColor = palette.onSurfaceVariant
+    )
+
     NavigationSuiteScaffold(
         modifier = Modifier.fillMaxSize(),
         state = navigationState,
+        navigationSuiteColors = NavigationSuiteDefaults.colors(
+            shortNavigationBarContainerColor = palette.surfaceContainer,
+            shortNavigationBarContentColor = palette.onSurface,
+            navigationBarContainerColor = palette.surfaceContainer,
+            navigationRailContainerColor = palette.surfaceContainer
+        ),
         navigationItems = {
             topLevelDestinations.forEach { destination ->
                 NavigationSuiteItem(
                     selected = currentRoot == destination.route,
+                    colors = navigationItemColors,
                     onClick = { navigator.navigateTopLevel(destination.route) },
                     icon = {
                         Icon(

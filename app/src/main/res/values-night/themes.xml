@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.SpacexAPI" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#141218</item>
+        <item name="android:windowBackground">@color/app_background_dark</item>
     </style>
 </resources>
