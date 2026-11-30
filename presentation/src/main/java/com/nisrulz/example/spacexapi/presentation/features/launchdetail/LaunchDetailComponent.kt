@@ -3,10 +3,11 @@ package com.nisrulz.example.spacexapi.presentation.features.launchdetail
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +53,8 @@ fun LaunchDetailSuccessComponent(
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .fillMaxSize()
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 TitleBar(
                     leftNavButtonIcon = R.drawable.back,
@@ -67,7 +69,8 @@ fun LaunchDetailSuccessComponent(
 
                 Column(
                     modifier = modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .widthIn(max = 840.dp)
                         .padding(32.dp)
                 ) {
                     val formattedDate = getFormattedDate()
@@ -81,12 +84,12 @@ fun LaunchDetailSuccessComponent(
                                 .build(),
                         placeholder = painterResource(R.drawable.placeholder),
                         contentDescription = stringResource(R.string.logo_description),
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.Fit,
                         modifier =
                             Modifier
-                                .fillMaxHeight(0.5f)
-                                .padding(48.dp)
                                 .fillMaxWidth()
+                                .height(320.dp)
+                                .padding(24.dp)
                     )
 
                     if (flight_number > 0) {
