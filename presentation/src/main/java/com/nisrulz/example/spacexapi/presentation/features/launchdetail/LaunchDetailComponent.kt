@@ -116,23 +116,25 @@ fun LaunchDetailSuccessComponent(
                             )
                     )
                     Spacer(modifier = Modifier.padding(16.dp))
-                    Text(
-                        text = "Details",
-                        style =
-                            TextStyle(
-                                color = Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                    )
-                    Text(
-                        text = getDetailsString(),
-                        style =
-                            TextStyle(
-                                color = Color.White
-                            )
-                    )
-                    Spacer(modifier = Modifier.padding(16.dp))
+                    if (!details.isNullOrBlank()) {
+                        Text(
+                            text = "Details",
+                            style =
+                                TextStyle(
+                                    color = Color.White,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                        )
+                        Text(
+                            text = getDetailsString(),
+                            style =
+                                TextStyle(
+                                    color = Color.White
+                                )
+                        )
+                        Spacer(modifier = Modifier.padding(16.dp))
+                    }
 
                     Text(
                         text = "Was Successful: ${wasSuccessfulString()}",
