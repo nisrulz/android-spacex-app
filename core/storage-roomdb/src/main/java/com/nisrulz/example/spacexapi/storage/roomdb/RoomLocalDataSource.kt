@@ -1,7 +1,6 @@
 package com.nisrulz.example.spacexapi.storage.roomdb
 
 import androidx.paging.PagingSource
-import androidx.paging.map
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.storage.LaunchesRemoteState
 import com.nisrulz.example.spacexapi.storage.LocalDataSource
@@ -25,7 +24,7 @@ class RoomLocalDataSource @Inject constructor(
     }
 
     override fun getPagedLaunches(): PagingSource<Int, LaunchInfo> {
-        return dao.getPagedLaunches().map { it.toDomainModel() }
+        return dao.getPagedLaunches()
     }
 
     override suspend fun getLaunchCount(): Int = dao.getLaunchCount()

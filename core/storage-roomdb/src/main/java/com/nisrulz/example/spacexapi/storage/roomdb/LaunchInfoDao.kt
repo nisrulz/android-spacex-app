@@ -8,6 +8,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.storage.roomdb.entity.LaunchInfoEntity
 import com.nisrulz.example.spacexapi.storage.roomdb.entity.LaunchesRemoteStateEntity
 import kotlinx.coroutines.flow.Flow
@@ -17,8 +18,8 @@ interface LaunchInfoDao {
     @Query("SELECT * from LaunchInfoEntity WHERE isInLaunchFeed = 1 ORDER BY position, id")
     fun getAll(): Flow<List<LaunchInfoEntity>>
 
-    @Query("SELECT * from LaunchInfoEntity WHERE isInLaunchFeed = 1 ORDER BY position, id")
-    fun getPagedLaunches(): PagingSource<Int, LaunchInfoEntity>
+    @Query("SELECT date_local, details, flight_number, id, logo, name, success, isBookmarked FROM LaunchInfoEntity WHERE isInLaunchFeed = 1 ORDER BY position, id")
+    fun getPagedLaunches(): PagingSource<Int, LaunchInfo>
 
     @Query("SELECT COUNT(*) FROM LaunchInfoEntity WHERE isInLaunchFeed = 1")
     suspend fun getLaunchCount(): Int
