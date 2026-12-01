@@ -1,29 +1,53 @@
-# Use https://edotor.net/ to visualize and edit this digraph
+# Android Gradle modules. App selects one network and storage implementation.
 
 digraph {
+    rankdir=TB
     node [fillcolor=lightblue shape=box3d style=filled]
     graph [splines=polyline]
 
-    // Define the labels
+    // Application layers
+    "app" [label="Application"]
+    "presentation" [label="Presentation (UI, ViewModels, Navigation)"]
+    "data" [label="Data (Repositories, Mappers)"]
+    "domain" [label="Domain (Use Cases, Interfaces, Models)"]
+
+    // Shared contracts and utilities
+    "core.network" [label="Network Contract (DTOs, Data Sources)"]
+    "core.storage" [label="Storage Contract"]
+    "core.common" [label="Common"]
     "core.analytics" [label="Analytics"]
     "core.logger" [label="Logging"]
-    "core.common" [label="Common"]
+
+    // Pluggable implementations
     "core.networkRetrofit" [label="Network: Retrofit"]
+    "core.networkKtor" [label="Network: Ktor"]
     "core.storageRoomdb" [label="Storage: Room DB"]
-    "data" [label="Data (RepositoryImpl, Mapper)"]
-    "domain" [label="Domain (Usecase, Repository, Model)"]
-    "presentation" [label="Presentation (ViewModel, UI, Navigation)"]
-    "app" [label="Application"]
+    "core.storageSqldelight" [label="Storage: SQLDelight"]
+    "core.storageSqldelightHilt" [label="Storage: SQLDelight + Hilt"]
 
-    // Define the layers
+    // Application layers
     "app" -> "presentation" [label="uses"]
-    "presentation" -> "domain" [label="uses"]
-    "domain" -> "data" [label="uses"]
+    "presentation" -> "data" [label="uses"]
+    "data" -> "domain" [label="uses"]
 
-    // Define the dependencies within the layers
+    // Shared dependencies
     "presentation" -> "core.common" [label="uses"]
+    "data" -> "core.common" [label="uses"]
+    "data" -> "core.network" [label="uses"]
+    "data" -> "core.storage" [label="uses"]
+    "core.storage" -> "domain" [label="uses"]
     "core.common" -> "core.analytics" [label="uses"]
     "core.common" -> "core.logger" [label="uses"]
-    "data" -> "core.networkRetrofit" [label="uses"]
-    "data" -> "core.storageRoomdb" [label="uses"]
+
+    // Select one implementation of each interface in the app build.
+    "app" -> "core.networkRetrofit" [label="NETWORK_IMPL=retrofit"]
+    "app" -> "core.networkKtor" [label="NETWORK_IMPL=ktor"]
+    "core.networkRetrofit" -> "core.network" [label="implements"]
+    "core.networkKtor" -> "core.network" [label="implements"]
+
+    "app" -> "core.storageRoomdb" [label="STORAGE_IMPL=room"]
+    "app" -> "core.storageSqldelightHilt" [label="STORAGE_IMPL=sqldelight"]
+    "core.storageRoomdb" -> "core.storage" [label="implements"]
+    "core.storageSqldelightHilt" -> "core.storageSqldelight" [label="binds"]
+    "core.storageSqldelight" -> "core.storage" [label="implements"]
 }
