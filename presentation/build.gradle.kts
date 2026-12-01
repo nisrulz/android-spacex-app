@@ -21,6 +21,7 @@ dependencies {
 
     // Material
     implementation(libs.bundles.material)
+    implementation(libs.material3.adaptive.navigation.suite)
 
     // Kotlin Coroutines
     implementation(libs.kotlinx.coroutines.android)
@@ -32,6 +33,8 @@ dependencies {
     implementation(libs.bundles.lifecycle)
     implementation(libs.bundles.core)
     implementation(libs.bundles.ktx)
+    implementation(libs.paging.compose)
+    implementation(libs.paging.runtime)
 
     // Navigation 3
     implementation(libs.bundles.navigation3)

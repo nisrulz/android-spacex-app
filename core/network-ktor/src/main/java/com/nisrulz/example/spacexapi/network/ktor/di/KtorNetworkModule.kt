@@ -1,6 +1,10 @@
 package com.nisrulz.example.spacexapi.network.ktor.di
 
+import com.nisrulz.example.spacexapi.network.ApiTimeoutSeconds
 import com.nisrulz.example.spacexapi.network.RemoteDataSource
+import com.nisrulz.example.spacexapi.network.LaunchesRemoteDataSource
+import com.nisrulz.example.spacexapi.network.RocketsRemoteDataSource
+import com.nisrulz.example.spacexapi.network.apiResponseJson
 import com.nisrulz.example.spacexapi.network.ktor.BuildConfig
 import com.nisrulz.example.spacexapi.network.ktor.KtorApi
 import dagger.Binds
@@ -17,7 +21,6 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -30,16 +33,21 @@ abstract class KtorNetworkModule {
     @Singleton
     abstract fun bindRemoteDataSource(impl: KtorApi): RemoteDataSource
 
+    @Binds
+    @Singleton
+    abstract fun bindLaunchesRemoteDataSource(impl: KtorApi): LaunchesRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindRocketsRemoteDataSource(impl: KtorApi): RocketsRemoteDataSource
+
     companion object {
         @Provides
         @Singleton
         fun provideHttpClient(): HttpClient {
             return HttpClient(OkHttp) {
                 install(ContentNegotiation) {
-                    json(Json {
-                        coerceInputValues = true
-                        ignoreUnknownKeys = true
-                    })
+                    json(apiResponseJson)
                 }
 
                 install(Logging) {
@@ -57,9 +65,9 @@ abstract class KtorNetworkModule {
 
                 engine {
                     config {
-                        connectTimeout(10, TimeUnit.SECONDS)
-                        readTimeout(10, TimeUnit.SECONDS)
-                        writeTimeout(10, TimeUnit.SECONDS)
+                        connectTimeout(ApiTimeoutSeconds, TimeUnit.SECONDS)
+                        readTimeout(ApiTimeoutSeconds, TimeUnit.SECONDS)
+                        writeTimeout(ApiTimeoutSeconds, TimeUnit.SECONDS)
                     }
                 }
             }

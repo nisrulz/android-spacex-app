@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LaunchInfoDaoTest {
-    private lateinit var database: SpaceXLaunchesDatabase
+    private lateinit var database: SpaceXRoomDatabase
     private lateinit var dao: LaunchInfoDao
     private lateinit var launchInfoEntityList: List<LaunchInfoEntity>
 
@@ -27,10 +27,10 @@ class LaunchInfoDaoTest {
         database =
             Room.inMemoryDatabaseBuilder(
                 context,
-                SpaceXLaunchesDatabase::class.java
+                SpaceXRoomDatabase::class.java
             ).build()
 
-        dao = database.dao
+        dao = database.launchInfoDao
 
         launchInfoEntityList = buildListOfLaunchInfoEntity()
     }
@@ -145,13 +145,13 @@ class LaunchInfoDaoTest {
     }
 
     @Test
-    fun getAllBookmarked() = com.nisrulz.example.spacexapi.storage.roomdb.util.runUnconfinedTest {
+    fun getBookmarkedLaunches() = com.nisrulz.example.spacexapi.storage.roomdb.util.runUnconfinedTest {
         // Insert all items
         dao.insertAll(launchInfoEntityList)
 
         val expected = buildListOfBookmarkedLaunchInoEntity()
 
-        dao.getAllBookmarked().test {
+        dao.getBookmarkedLaunches().test {
             assertThat(awaitItem()).isEqualTo(expected)
         }
     }

@@ -2,7 +2,7 @@ package com.nisrulz.example.spacexapi.data.util
 
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.network.dto.Fairings
-import com.nisrulz.example.spacexapi.network.dto.Flickr
+import com.nisrulz.example.spacexapi.network.dto.Images
 import com.nisrulz.example.spacexapi.network.dto.LaunchInfoResponse
 import com.nisrulz.example.spacexapi.network.dto.Links
 import com.nisrulz.example.spacexapi.network.dto.Patch
@@ -33,7 +33,7 @@ object TestFactory {
         launchpad = "",
         links = Links(
             article = "",
-            flickr = Flickr(
+            images = Images(
                 original = emptyList(),
                 small = emptyList()
             ),

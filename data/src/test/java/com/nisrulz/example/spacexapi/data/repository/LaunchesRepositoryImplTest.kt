@@ -46,32 +46,32 @@ class LaunchesRepositoryImplTest {
     }
 
     @Test
-    fun `getListOfLaunches() returns a list of LaunchInfo on success`() = runUnconfinedTest {
+    fun `getLaunches() returns a list of LaunchInfo on success`() = runUnconfinedTest {
         setupHappyPath()
-        assertFlowEmits(TestFactory.buildListOfLaunchInfo()) { sut.getListOfLaunches() }
+        assertFlowEmits(TestFactory.buildListOfLaunchInfo()) { sut.getLaunches() }
     }
 
     @Test
-    fun `getListOfLaunches() returns an empty list when repository returns nothing`() =
+    fun `getLaunches() returns an empty list when repository returns nothing`() =
         runUnconfinedTest {
             coEvery { remoteDataSource.getAllLaunches() } returns TestFactory.buildListOfLaunchInfoResponse()
             coEvery { localDataSource.replaceAllPreservingBookmarks(any()) } returns Unit
             coEvery { localDataSource.getAll() } returns flowOf(emptyList())
-            assertFlowEmits(emptyList()) { sut.getListOfLaunches() }
+            assertFlowEmits(emptyList()) { sut.getLaunches() }
         }
 
     @Test
-    fun `getAllBookmarked() returns a list of bookmarked LaunchInfo on success`() =
+    fun `getBookmarkedLaunches() returns a list of bookmarked LaunchInfo on success`() =
         runUnconfinedTest {
-            coEvery { localDataSource.getAllBookmarked() } returns flowOf(TestFactory.buildListOfBookmarkedLaunchInfo())
-            assertFlowEmits(TestFactory.buildListOfBookmarkedLaunchInfo()) { sut.getAllBookmarked() }
+            coEvery { localDataSource.getBookmarkedLaunches() } returns flowOf(TestFactory.buildListOfBookmarkedLaunchInfo())
+            assertFlowEmits(TestFactory.buildListOfBookmarkedLaunchInfo()) { sut.getBookmarkedLaunches() }
         }
 
     @Test
-    fun `getAllBookmarked() returns an empty list when repository returns nothing`() =
+    fun `getBookmarkedLaunches() returns an empty list when repository returns nothing`() =
         runUnconfinedTest {
-            coEvery { localDataSource.getAllBookmarked() } returns flowOf(emptyList())
-            assertFlowEmits(emptyList()) { sut.getAllBookmarked() }
+            coEvery { localDataSource.getBookmarkedLaunches() } returns flowOf(emptyList())
+            assertFlowEmits(emptyList()) { sut.getBookmarkedLaunches() }
         }
 
     @Test
@@ -87,34 +87,34 @@ class LaunchesRepositoryImplTest {
     }
 
     @Test
-    fun `getListOfLaunches() returns a list of LaunchInfo from local storage only when there is no internet available`() =
+    fun `getLaunches() returns a list of LaunchInfo from local storage only when there is no internet available`() =
         runUnconfinedTest {
             every { networkUtils.isInternetAvailable() } returns false
             coEvery { localDataSource.getAll() } returns flowOf(TestFactory.buildListOfLaunchInfo())
-            assertFlowEmits(TestFactory.buildListOfLaunchInfo()) { sut.getListOfLaunches() }
+            assertFlowEmits(TestFactory.buildListOfLaunchInfo()) { sut.getLaunches() }
             coVerify(exactly = 0) { remoteDataSource.getAllLaunches() }
             coVerify(exactly = 1) { localDataSource.getAll() }
         }
 
     @Test
-    fun `getListOfLaunches() falls back to local storage when refresh fails`() =
+    fun `getLaunches() falls back to local storage when refresh fails`() =
         runUnconfinedTest {
             coEvery { remoteDataSource.getAllLaunches() } throws IOException("network down")
             coEvery { localDataSource.getAll() } returns flowOf(TestFactory.buildListOfLaunchInfo())
-            assertFlowEmits(TestFactory.buildListOfLaunchInfo()) { sut.getListOfLaunches() }
+            assertFlowEmits(TestFactory.buildListOfLaunchInfo()) { sut.getLaunches() }
             coVerify(exactly = 1) { remoteDataSource.getAllLaunches() }
             coVerify(exactly = 1) { localDataSource.getAll() }
             coVerify(exactly = 0) { localDataSource.replaceAllPreservingBookmarks(any()) }
         }
 
     @Test
-    fun `getListOfLaunches() replaces local data while preserving bookmarks atomically`() =
+    fun `getLaunches() replaces local data while preserving bookmarks atomically`() =
         runUnconfinedTest {
             val apiResponse = TestFactory.buildListOfLaunchInfoResponse()
             coEvery { remoteDataSource.getAllLaunches() } returns apiResponse
             coEvery { localDataSource.replaceAllPreservingBookmarks(any()) } returns Unit
             coEvery { localDataSource.getAll() } returns flowOf(TestFactory.buildListOfLaunchInfo())
-            sut.getListOfLaunches().collect { }
+            sut.getLaunches().collect { }
             coVerify(exactly = 1) {
                 localDataSource.replaceAllPreservingBookmarks(apiResponse.toDomainModelList())
             }

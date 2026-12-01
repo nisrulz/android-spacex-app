@@ -1,8 +1,10 @@
 package server
 
 import (
+	"cmp"
 	"embed"
 	"encoding/json"
+	"io/fs"
 	"log"
 	"math"
 	"net/http"
@@ -10,8 +12,10 @@ import (
 	"strings"
 )
 
-//go:embed data/*.json
+//go:embed data
 var dataFS embed.FS
+
+var imagesFS fs.FS
 
 // ─── Data types ───────────────────────────────────────────────────────────
 
@@ -65,23 +69,23 @@ var resourceNames = []string{
 // ─── Handler variables (assigned in init) ─────────────────────────────────
 
 var (
-	handleV5Launches http.HandlerFunc
-	handleV4Launches http.HandlerFunc
-	handleCapsules   http.HandlerFunc
-	handleCores      http.HandlerFunc
-	handleCrew       http.HandlerFunc
-	handleDragons    http.HandlerFunc
-	handleHistory    http.HandlerFunc
-	handleLandpads   http.HandlerFunc
-	handleLaunchpads http.HandlerFunc
-	handlePayloads   http.HandlerFunc
-	handleRockets    http.HandlerFunc
-	handleShips      http.HandlerFunc
-	handleStarlink   http.HandlerFunc
-	handleCompany    http.HandlerFunc
-	handleRoadster   http.HandlerFunc
+	handleV5Launches    http.HandlerFunc
+	handleV4Launches    http.HandlerFunc
+	handleCapsules      http.HandlerFunc
+	handleCores         http.HandlerFunc
+	handleCrew          http.HandlerFunc
+	handleDragons       http.HandlerFunc
+	handleHistory       http.HandlerFunc
+	handleLandpads      http.HandlerFunc
+	handleLaunchpads    http.HandlerFunc
+	handlePayloads      http.HandlerFunc
+	handleRockets       http.HandlerFunc
+	handleShips         http.HandlerFunc
+	handleStarlink      http.HandlerFunc
+	handleCompany       http.HandlerFunc
+	handleRoadster      http.HandlerFunc
 	handleRoadsterQuery http.HandlerFunc
-	handleHealth     http.HandlerFunc
+	handleHealth        http.HandlerFunc
 )
 
 func mustParse(path string, target any) {
@@ -95,6 +99,12 @@ func mustParse(path string, target any) {
 }
 
 func init() {
+	var err error
+	imagesFS, err = fs.Sub(dataFS, "data/images")
+	if err != nil {
+		log.Fatalf("Failed to open embedded images: %v", err)
+	}
+
 	// Load data
 	mustParse("data/launches_v5.json", &launchesV5)
 	mustParse("data/launches_v4.json", &launchesV4)
@@ -166,6 +176,11 @@ func findByID(data []any, id string) any {
 
 // ─── Query handler ─────────────────────────────────────────────────────────
 
+const (
+	defaultQueryLimit = 10
+	maxQueryLimit     = 100
+)
+
 func handleQuery(w http.ResponseWriter, r *http.Request, data []any) {
 	if r.Method != http.MethodPost {
 		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
@@ -175,12 +190,9 @@ func handleQuery(w http.ResponseWriter, r *http.Request, data []any) {
 	var body queryBody
 	json.NewDecoder(r.Body).Decode(&body)
 
-	limit := 10
+	limit := defaultQueryLimit
 	if body.Options.Limit != nil && *body.Options.Limit > 0 {
-		limit = *body.Options.Limit
-	}
-	if limit > 100 {
-		limit = 100
+		limit = min(*body.Options.Limit, maxQueryLimit)
 	}
 
 	offset := 0
@@ -190,23 +202,12 @@ func handleQuery(w http.ResponseWriter, r *http.Request, data []any) {
 
 	totalDocs := len(data)
 
-	totalPages := int(math.Ceil(float64(totalDocs) / float64(limit)))
-	if totalPages < 1 {
-		totalPages = 1
-	}
-	page := (offset / limit) + 1
-	if page < 1 {
-		page = 1
-	}
+	totalPages := max(1, int(math.Ceil(float64(totalDocs)/float64(limit))))
+	page := offset/limit + 1
 
-	var docs []any
-	if offset >= totalDocs {
-		docs = []any{}
-	} else {
-		end := offset + limit
-		if end > totalDocs {
-			end = totalDocs
-		}
+	docs := []any{}
+	if offset < totalDocs {
+		end := min(offset+limit, totalDocs)
 		docs = data[offset:end]
 	}
 
@@ -241,33 +242,35 @@ func handleQuery(w http.ResponseWriter, r *http.Request, data []any) {
 
 func genericResourceHandler(data []any) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		parts := splitPath(r.URL.Path)
+		serveResource(w, r, data, splitPath(r.URL.Path))
+	}
+}
 
-		switch r.Method {
-		case http.MethodGet:
-			if len(parts) <= 2 {
-				// GET /v4/{resource}
-				writeJSON(w, http.StatusOK, data)
-				return
-			}
-			id := parts[2]
-			item := findByID(data, id)
-			if item == nil {
-				writeError(w, http.StatusNotFound, "Not found")
-				return
-			}
-			writeJSON(w, http.StatusOK, item)
-
-		case http.MethodPost:
-			if len(parts) > 2 && parts[2] == "query" {
-				handleQuery(w, r, data)
-				return
-			}
-			writeError(w, http.StatusNotFound, "Not found")
-
-		default:
-			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+func serveResource(w http.ResponseWriter, r *http.Request, data []any, parts []string) {
+	switch r.Method {
+	case http.MethodGet:
+		if len(parts) <= 2 {
+			// GET /v4/{resource}
+			writeJSON(w, http.StatusOK, data)
+			return
 		}
+		id := parts[2]
+		item := findByID(data, id)
+		if item == nil {
+			writeError(w, http.StatusNotFound, "Not found")
+			return
+		}
+		writeJSON(w, http.StatusOK, item)
+
+	case http.MethodPost:
+		if len(parts) > 2 && parts[2] == "query" {
+			handleQuery(w, r, data)
+			return
+		}
+		writeError(w, http.StatusNotFound, "Not found")
+
+	default:
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
 	}
 }
 
@@ -287,124 +290,55 @@ func splitPath(urlPath string) []string {
 func launchHandler(data []any) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		parts := splitPath(r.URL.Path)
+		if r.Method != http.MethodGet || len(parts) <= 2 {
+			serveResource(w, r, data, parts)
+			return
+		}
 
-		if r.Method == http.MethodGet {
-			if len(parts) <= 2 {
-				// GET /v{5,4}/launches — list all
-				writeJSON(w, http.StatusOK, data)
+		switch parts[2] {
+		case "latest":
+			if len(data) == 0 {
+				writeError(w, http.StatusNotFound, "No launches")
 				return
 			}
-
-			sub := parts[2]
-			switch sub {
-			case "latest":
-				if len(data) == 0 {
-					writeError(w, http.StatusNotFound, "No launches")
-					return
-				}
-				latest := data[0]
-				for _, item := range data {
-					m1 := item.(map[string]any)
-					m0 := latest.(map[string]any)
-					t1, _ := m1["date_unix"].(float64)
-					t0, _ := m0["date_unix"].(float64)
-					if t1 > t0 {
-						latest = item
-					}
-				}
-				writeJSON(w, http.StatusOK, latest)
-
-			case "next":
-				var upcoming []any
-				for _, item := range data {
-					m := item.(map[string]any)
-					if up, ok := m["upcoming"].(bool); ok && up {
-						upcoming = append(upcoming, item)
-					}
-				}
-				if len(upcoming) == 0 {
-					writeError(w, http.StatusNotFound, "No upcoming launches")
-					return
-				}
-				slices.SortFunc(upcoming, func(a, b any) int {
-					ma := a.(map[string]any)
-					mb := b.(map[string]any)
-					ta, _ := ma["date_unix"].(float64)
-					tb, _ := mb["date_unix"].(float64)
-					if ta < tb {
-						return -1
-					}
-					if ta > tb {
-						return 1
-					}
-					return 0
-				})
-				writeJSON(w, http.StatusOK, upcoming[0])
-
-			case "past":
-				var past []any
-				for _, item := range data {
-					m := item.(map[string]any)
-					if up, ok := m["upcoming"].(bool); ok && !up {
-						past = append(past, item)
-					}
-				}
-				slices.SortFunc(past, func(a, b any) int {
-					ma := a.(map[string]any)
-					mb := b.(map[string]any)
-					ta, _ := ma["date_unix"].(float64)
-					tb, _ := mb["date_unix"].(float64)
-					if ta > tb {
-						return -1
-					}
-					if ta < tb {
-						return 1
-					}
-					return 0
-				})
-				writeJSON(w, http.StatusOK, past)
-
-			case "upcoming":
-				var upcoming []any
-				for _, item := range data {
-					m := item.(map[string]any)
-					if up, ok := m["upcoming"].(bool); ok && up {
-						upcoming = append(upcoming, item)
-					}
-				}
-				slices.SortFunc(upcoming, func(a, b any) int {
-					ma := a.(map[string]any)
-					mb := b.(map[string]any)
-					ta, _ := ma["date_unix"].(float64)
-					tb, _ := mb["date_unix"].(float64)
-					if ta < tb {
-						return -1
-					}
-					if ta > tb {
-						return 1
-					}
-					return 0
-				})
-				writeJSON(w, http.StatusOK, upcoming)
-
-			default:
-				item := findByID(data, sub)
-				if item == nil {
-					writeError(w, http.StatusNotFound, "Not found")
-					return
-				}
-				writeJSON(w, http.StatusOK, item)
-			}
-		} else if r.Method == http.MethodPost {
-			if len(parts) > 2 && parts[2] == "query" {
-				handleQuery(w, r, data)
+			writeJSON(w, http.StatusOK, slices.MaxFunc(data, compareLaunchDates))
+		case "next":
+			upcoming := launchesBySchedule(data, true)
+			if len(upcoming) == 0 {
+				writeError(w, http.StatusNotFound, "No upcoming launches")
 				return
 			}
-			writeError(w, http.StatusNotFound, "Not found")
-		} else {
-			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			writeJSON(w, http.StatusOK, upcoming[0])
+		case "past":
+			writeJSON(w, http.StatusOK, launchesBySchedule(data, false))
+		case "upcoming":
+			writeJSON(w, http.StatusOK, launchesBySchedule(data, true))
+		default:
+			serveResource(w, r, data, parts)
 		}
 	}
+}
+
+func launchesBySchedule(data []any, upcoming bool) []any {
+	var launches []any
+	for _, item := range data {
+		isUpcoming, ok := item.(map[string]any)["upcoming"].(bool)
+		if ok && isUpcoming == upcoming {
+			launches = append(launches, item)
+		}
+	}
+	compare := compareLaunchDates
+	if !upcoming {
+		compare = func(a, b any) int { return compareLaunchDates(b, a) }
+	}
+	slices.SortFunc(launches, compare)
+	return launches
+}
+
+func compareLaunchDates(a, b any) int {
+	first, _ := a.(map[string]any)["date_unix"].(float64)
+	second, _ := b.(map[string]any)["date_unix"].(float64)
+	return cmp.Compare(first, second)
 }
 
 // ─── Single-object handlers ──────────────────────────────────────────────

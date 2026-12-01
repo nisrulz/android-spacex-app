@@ -3,20 +3,45 @@ CREATE TABLE LaunchInfoEntity (
     id TEXT NOT NULL PRIMARY KEY,
     date_local TEXT NOT NULL,
     details TEXT,
+    extraDataJson TEXT,
     flight_number INTEGER NOT NULL,
     logo TEXT,
     name TEXT NOT NULL,
     success INTEGER NOT NULL,
-    isBookmarked INTEGER NOT NULL DEFAULT 0
+    isBookmarked INTEGER NOT NULL DEFAULT 0,
+    position INTEGER NOT NULL DEFAULT 0,
+    isInLaunchFeed INTEGER NOT NULL DEFAULT 1
 );
+
+CREATE TABLE LaunchesRemoteStateEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    nextOffset INTEGER NOT NULL,
+    endReached INTEGER NOT NULL
+);
+
+CREATE INDEX LaunchInfoEntity_position ON LaunchInfoEntity(position);
 
 -- Get all launches
 selectAll:
-SELECT * FROM LaunchInfoEntity;
+SELECT * FROM LaunchInfoEntity WHERE isInLaunchFeed = 1 ORDER BY position, id;
+
+selectPaged:
+SELECT * FROM LaunchInfoEntity
+WHERE isInLaunchFeed = 1
+ORDER BY position, id
+LIMIT ? OFFSET ?;
+
+selectLaunchCount:
+SELECT COUNT(*) FROM LaunchInfoEntity WHERE isInLaunchFeed = 1;
+
+selectNextPosition:
+SELECT COALESCE(MAX(position), -1) + 1
+FROM LaunchInfoEntity
+WHERE isInLaunchFeed = 1;
 
 -- Get all bookmarked launches
 selectBookmarked:
-SELECT * FROM LaunchInfoEntity WHERE isBookmarked = 1;
+SELECT * FROM LaunchInfoEntity WHERE isBookmarked = 1 ORDER BY position, id;
 
 -- Get launch by ID
 selectById:
@@ -28,20 +53,38 @@ SELECT id FROM LaunchInfoEntity WHERE isBookmarked = 1;
 
 -- Insert or replace a launch
 insertOrReplace:
-INSERT OR REPLACE INTO LaunchInfoEntity (id, date_local, details, flight_number, logo, name, success, isBookmarked)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO LaunchInfoEntity
+(id, date_local, details, extraDataJson, flight_number, logo, name, success, isBookmarked, position, isInLaunchFeed)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- Update a launch
 updateLaunch:
 UPDATE LaunchInfoEntity
 SET date_local = ?,
     details = ?,
+    extraDataJson = ?,
     flight_number = ?,
     logo = ?,
     name = ?,
     success = ?,
     isBookmarked = ?
 WHERE id = ?;
+
+selectRemoteState:
+SELECT * FROM LaunchesRemoteStateEntity WHERE id = 'launches';
+
+saveRemoteState:
+INSERT OR REPLACE INTO LaunchesRemoteStateEntity (id, nextOffset, endReached)
+VALUES ('launches', ?, ?);
+
+deleteRemoteState:
+DELETE FROM LaunchesRemoteStateEntity;
+
+deactivateLaunchFeed:
+UPDATE LaunchInfoEntity SET isInLaunchFeed = 0;
+
+deleteUnbookmarked:
+DELETE FROM LaunchInfoEntity WHERE isBookmarked = 0;
 
 -- Delete a launch
 deleteLaunch:

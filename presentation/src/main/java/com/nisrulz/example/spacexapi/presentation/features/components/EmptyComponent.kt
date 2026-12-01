@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -40,10 +41,11 @@ fun EmptyComponent(
             Image(
                 modifier = Modifier.size(100.dp),
                 painter = painterResource(id = R.drawable.empty),
-                contentDescription = "Empty State"
+                contentDescription = "Empty State",
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
             )
             Text(
-                color = MaterialTheme.colorScheme.background,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = textSize,
                 textAlign = TextAlign.Center,
                 text = message
@@ -55,7 +57,7 @@ fun EmptyComponent(
                 modifier = Modifier.clickable {
                     navigateBack()
                 },
-                color = MaterialTheme.colorScheme.background,
+                color = MaterialTheme.colorScheme.onBackground,
                 textDecoration = TextDecoration.Underline,
                 fontSize = textSize,
                 textAlign = TextAlign.Center,

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Links(
     val article: String = "",
-    val flickr: Flickr? = null,
+    val images: Images? = null,
     val patch: Patch? = null,
     val presskit: String = "",
     val reddit: Reddit? = null,

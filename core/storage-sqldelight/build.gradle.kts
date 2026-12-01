@@ -26,9 +26,11 @@ dependencies {
     // SQLDelight
     implementation(libs.sqldelight.android.driver)
     implementation(libs.sqldelight.coroutines)
+    implementation(libs.sqldelight.paging3)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
 
     // Testing
     testImplementation(libs.testing.core)

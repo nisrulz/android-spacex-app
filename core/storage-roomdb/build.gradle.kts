@@ -19,4 +19,5 @@ dependencies {
     // Room
     api(libs.bundles.room)
     ksp(libs.room.compiler)
+    implementation(libs.kotlinx.serialization.json)
 }

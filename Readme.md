@@ -1,13 +1,13 @@
 # SpaceX API Android App
 
-An Offline first Android app to consume the SpaceX Backend API [`https://github.com/r-spacex/SpaceX-API`](https://github.com/r-spacex/SpaceX-API).
+An offline-first Android app for browsing SpaceX launches and rockets, backed by a local Go API server.
 
 The project includes a [local Go API server](docs/api-server.md) for development and CI testing.
 
 ---
 [![Unit tests](https://github.com/nisrulz/android-spacex-app/actions/workflows/run-tests.yml/badge.svg)](https://github.com/nisrulz/android-spacex-app/actions/workflows/run-tests.yml) [![Generate Android APK](https://github.com/nisrulz/android-spacex-app/actions/workflows/gen-android-apk.yml/badge.svg)](https://github.com/nisrulz/android-spacex-app/actions/workflows/gen-android-apk.yml)
 
-![Screenshot](./repo_assets/screenshot.png)
+![Screenshot](./repo_assets/header.webp)
 
 > \[!IMPORTANT]
 >

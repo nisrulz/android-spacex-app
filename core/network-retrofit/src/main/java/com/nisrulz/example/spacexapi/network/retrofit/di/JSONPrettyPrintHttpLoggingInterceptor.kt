@@ -7,11 +7,14 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal class JSONPrettyPrintHttpLoggingInterceptor : Interceptor {
+internal class JSONPrettyPrintHttpLoggingInterceptor(
+    private val enabled: Boolean,
+) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val response = chain.proceed(request)
+        if (!enabled) return response
 
         val contentType = response.header("Content-Type") ?: ""
         val rawBody = response.body
@@ -35,7 +38,7 @@ internal class JSONPrettyPrintHttpLoggingInterceptor : Interceptor {
             } catch (_: Exception) {
                 bodyString
             }
-            Log.d(LOG_TAG, formatted)
+            Log.d(LOG_TAG, formatted.replace("\\/", "/"))
         }
         Log.d(LOG_TAG, "<-- END HTTP")
 

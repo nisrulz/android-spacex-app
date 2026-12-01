@@ -13,6 +13,11 @@ android {
         buildConfig = true
     }
 
+    defaultConfig {
+        buildConfigField("String", "API_BASE_URL",
+            "\"${project.findProperty("API_BASE_URL") ?: "https://localhost:8443/"}\"")
+    }
+
     sourceSets {
         named("test") {
             resources.directories.add("src/test/resources")
@@ -29,4 +34,7 @@ dependencies {
 
     // Lifecycle
     implementation(libs.lifecycle.viewmodel.ktx)
+
+    // Paging
+    implementation(libs.paging.runtime)
 }

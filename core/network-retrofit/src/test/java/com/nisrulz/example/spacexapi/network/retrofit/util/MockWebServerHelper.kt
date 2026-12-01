@@ -1,7 +1,7 @@
 package com.nisrulz.example.spacexapi.network.retrofit.util
 
 import java.io.File
-import kotlinx.serialization.json.Json
+import com.nisrulz.example.spacexapi.network.apiResponseJson
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -67,10 +67,6 @@ object MockWebServerHelper {
      * Kotlinx Serialization JSON Convertor Factory
      */
     private fun jsonConvertorFactory(): Converter.Factory {
-        val json =
-            Json {
-                coerceInputValues = true
-            }
-        return json.asConverterFactory("application/json".toMediaType())
+        return apiResponseJson.asConverterFactory("application/json".toMediaType())
     }
 }
