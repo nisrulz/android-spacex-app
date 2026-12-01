@@ -7,7 +7,7 @@ The project includes a [local Go API server](docs/api-server.md) for development
 ---
 [![Unit tests](https://github.com/nisrulz/android-spacex-app/actions/workflows/run-tests.yml/badge.svg)](https://github.com/nisrulz/android-spacex-app/actions/workflows/run-tests.yml) [![Generate Android APK](https://github.com/nisrulz/android-spacex-app/actions/workflows/gen-android-apk.yml/badge.svg)](https://github.com/nisrulz/android-spacex-app/actions/workflows/gen-android-apk.yml)
 
-![Screenshot](./repo_assets/screenshot.png)
+![Screenshot](./repo_assets/header.webp)
 
 > \[!IMPORTANT]
 >
