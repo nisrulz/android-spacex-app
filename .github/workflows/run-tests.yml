@@ -29,21 +29,20 @@ jobs:
     steps:
       - name: Checkout code at the latest commit in branch
         id: checkout-code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.head_ref }}
           fetch-depth: 1
 
       - name: Setup and validate gradle wrapper
         # Will automatically perform wrapper validation on each execution.
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v6.4.1
 
       - name: Set Up JDK
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: "temurin"
           java-version: "17"
-          cache: "gradle"
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
