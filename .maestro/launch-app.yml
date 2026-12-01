@@ -3,4 +3,4 @@ appId: ${APP_ID}
 - launchApp
 - assertVisible: "SpaceX Launches"
 - assertVisible: "Add bookmark"
-- assertVisible: "Bookmark"
+- assertVisible: "Bookmarks"
