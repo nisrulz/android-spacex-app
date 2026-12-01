@@ -18,6 +18,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
+env:
+  API_LEVEL: 30
+  AVD_ARCH: x86_64
+  AVD_PROFILE: pixel_6_pro
+  # Bump this value to invalidate the cached AVD snapshot
+  AVD_CACHE_VERSION: v1
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -27,35 +34,34 @@ jobs:
     steps:
       - name: Checkout code at the latest commit in branch
         id: checkout-code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.head_ref }}
           fetch-depth: 1
 
       - name: Setup and validate gradle wrapper
         # Will automatically perform wrapper validation on each execution.
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v6.4.1
         timeout-minutes: 5
 
       - name: Set Up JDK
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: "temurin"
           java-version: "17"
-          cache: "gradle"
 
       - name: Cache Maestro CLI
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.maestro
           key: ${{ runner.os }}-maestro-${{ hashFiles('scripts/setup_maestro.sh') }}
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@v7.1.0
         with:
-          go-version: '1.22'
+          go-version-file: api-server/go.mod
           cache: true
-          cache-dependency-path: api-server/go.sum
+          cache-dependency-path: api-server/go.mod
 
       - name: Build and start API server
         run: |
@@ -81,13 +87,35 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Start Android Emulator and Run Tests
-        uses: reactivecircus/android-emulator-runner@v2
+      - name: Restore AVD snapshot cache
+        id: avd-cache
+        uses: actions/cache@v6.1.0
         with:
-          api-level: 30
-          arch: x86_64
-          profile: pixel_6_pro
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ runner.os }}-api${{ env.API_LEVEL }}-${{ env.AVD_ARCH }}-${{ env.AVD_PROFILE }}-${{ env.AVD_CACHE_VERSION }}
+
+      - name: Create AVD and generate snapshot for caching
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          arch: ${{ env.AVD_ARCH }}
+          profile: ${{ env.AVD_PROFILE }}
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
+          disable-animations: false
+          script: echo "Generated AVD snapshot for caching."
+
+      - name: Start Android Emulator and Run Tests
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          arch: ${{ env.AVD_ARCH }}
+          profile: ${{ env.AVD_PROFILE }}
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           emulator-boot-timeout: 600
           disable-animations: true
           script: |
@@ -96,7 +124,7 @@ jobs:
             ./scripts/run_maestro.sh
 
       - name: Update comment with test results
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         if: always() && github.event_name == 'pull_request' && hashFiles('test_results.txt') != ''
         with:
           script: |
