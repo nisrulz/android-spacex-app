@@ -1,5 +1,6 @@
 package com.nisrulz.example.spacexapi.presentation.features.launches
 
+import androidx.paging.PagingData
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.nisrulz.example.spacexapi.analytics.InUseAnalytics
@@ -35,6 +36,7 @@ class LaunchesViewModelTest {
         logger = mockk { every { log(any<String>()) } just runs }
         analytics = mockk(relaxed = true)
         coEvery { getAllLaunches() } returns flowOf(emptyList())
+        every { getAllLaunches.paged() } returns flowOf(PagingData.empty())
 
         sut = LaunchesViewModel(
             coroutineDispatcher = testDispatcher,
