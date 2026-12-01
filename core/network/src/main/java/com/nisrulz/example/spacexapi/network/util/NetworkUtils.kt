@@ -1,4 +1,4 @@
-package com.nisrulz.example.spacexapi.common.contract.utils
+package com.nisrulz.example.spacexapi.network.util
 
 import android.content.Context
 import android.net.ConnectivityManager

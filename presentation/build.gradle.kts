@@ -17,7 +17,7 @@ android {
 dependencies {
     // Module Dependency
     implementation(projects.core.common)
-    implementation(projects.data)
+    implementation(projects.domain)
 
     // Material
     implementation(libs.bundles.material)

@@ -3,7 +3,7 @@ package com.nisrulz.example.spacexapi.data.repository
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import com.nisrulz.example.spacexapi.common.contract.utils.NetworkUtils
+import com.nisrulz.example.spacexapi.network.util.NetworkUtils
 import com.nisrulz.example.spacexapi.data.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.domain.model.LaunchInfo
 import com.nisrulz.example.spacexapi.domain.repository.LaunchesRepository

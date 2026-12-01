@@ -33,6 +33,7 @@ google-services.json
 *.hprof
 
 # General
+.trash/
 .DS_Store
 .AppleDouble
 .LSOverride

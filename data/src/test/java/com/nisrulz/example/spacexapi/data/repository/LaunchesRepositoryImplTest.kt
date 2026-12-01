@@ -1,7 +1,7 @@
 package com.nisrulz.example.spacexapi.data.repository
 
 import com.google.common.truth.Truth.assertThat
-import com.nisrulz.example.spacexapi.common.contract.utils.NetworkUtils
+import com.nisrulz.example.spacexapi.network.util.NetworkUtils
 import com.nisrulz.example.spacexapi.data.mapper.toDomainModelList
 import com.nisrulz.example.spacexapi.data.util.TestFactory
 import com.nisrulz.example.spacexapi.data.util.runUnconfinedTest

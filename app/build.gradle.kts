@@ -20,6 +20,9 @@ android {
 
 dependencies {
     // Module Dependency
+    // The app is the composition root. It wires the data implementation to
+    // the presentation layer through Hilt.
+    implementation(projects.data)
     implementation(projects.presentation)
 
     // Network implementation (BuildConfig-based selection)

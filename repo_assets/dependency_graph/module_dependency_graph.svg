@@ -1,136 +1,193 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="600" viewBox="0 0 1360 600" role="img" aria-labelledby="title description">
-  <title id="title">Android module dependency graph</title>
-  <desc id="description">Gradle modules and their dependencies. The app selects one network implementation and one storage implementation.</desc>
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L10,4 L0,8 z" fill="#526579"/>
-    </marker>
-    <style>
-      .edge { fill: none; stroke: #526579; stroke-width: 1.8; marker-end: url(#arrow); }
-      .module { stroke: #39536b; stroke-width: 1.5; rx: 9; }
-      .app { fill: #c7d2fe; }
-      .layer { fill: #dbeafe; }
-      .contract { fill: #e0f2fe; }
-      .implementation { fill: #ecfccb; }
-      .support { fill: #f1f5f9; }
-      .label { fill: #172b3d; font: 600 17px Arial, sans-serif; text-anchor: middle; }
-      .sub { fill: #334e68; font: 13px Arial, sans-serif; text-anchor: middle; }
-      .edge-label { fill: #40566d; font: 12px Arial, sans-serif; text-anchor: middle; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round; }
-      .note { fill: #40566d; font: 13px Arial, sans-serif; }
-      .title { fill: #172b3d; font: 700 22px Arial, sans-serif; }
-    </style>
-  </defs>
-  <rect width="1360" height="600" fill="#ffffff"/>
-  <text x="680" y="26" class="title" text-anchor="middle">Android Gradle module dependencies</text>
-
-  <!-- Dependency edges point from a consumer to the module it uses. -->
-  <path class="edge" d="M680 92 L680 132"/>
-  <text class="edge-label" x="706" y="118">uses</text>
-  <path class="edge" d="M680 192 L680 232"/>
-  <text class="edge-label" x="706" y="218">uses</text>
-  <path class="edge" d="M680 292 L680 332"/>
-  <text class="edge-label" x="706" y="318">uses</text>
-  <path class="edge" d="M830 162 C880 170 930 205 980 242"/>
-  <text class="edge-label" x="910" y="195">uses</text>
-  <path class="edge" d="M530 262 C450 262 414 322 360 362"/>
-  <text class="edge-label" x="445" y="301">uses</text>
-  <path class="edge" d="M530 262 C730 262 825 262 980 262"/>
-  <text class="edge-label" x="860" y="252">uses</text>
-  <path class="edge" d="M680 292 C720 335 740 395 800 452"/>
-  <text class="edge-label" x="746" y="365">uses</text>
-  <path class="edge" d="M800 452 C770 420 775 397 830 392"/>
-  <text class="edge-label" x="782" y="419">uses domain</text>
-  <path class="edge" d="M1040 292 C1020 316 1000 335 990 352"/>
-  <path class="edge" d="M1120 292 C1150 318 1170 335 1180 352"/>
-
-  <!-- App-selected implementations. -->
-  <path class="edge" d="M530 72 C420 72 310 92 230 132"/>
-  <text class="edge-label" x="380" y="84">NETWORK_IMPL=retrofit</text>
-  <path class="edge" d="M545 92 C500 112 455 120 430 132"/>
-  <text class="edge-label" x="473" y="116">NETWORK_IMPL=ktor</text>
-  <path class="edge" d="M830 72 C850 92 900 110 930 132"/>
-  <text class="edge-label" x="884" y="101">STORAGE_IMPL=room</text>
-  <path class="edge" d="M830 62 C920 62 1050 90 1150 132"/>
-  <text class="edge-label" x="1010" y="74">STORAGE_IMPL=sqldelight</text>
-
-  <!-- Implementations depend on shared contracts. -->
-  <path class="edge" d="M230 192 C235 255 265 305 275 352"/>
-  <text class="edge-label" x="253" y="280">implements</text>
-  <path class="edge" d="M430 192 C420 258 370 310 340 352"/>
-  <text class="edge-label" x="393" y="282">implements</text>
-  <path class="edge" d="M930 192 C900 290 870 380 850 452"/>
-  <text class="edge-label" x="898" y="340">implements</text>
-  <path class="edge" d="M1170 192 C1180 270 1200 350 1225 452"/>
-  <text class="edge-label" x="1218" y="300">binds</text>
-  <path class="edge" d="M1120 482 L1060 482"/>
-  <text class="edge-label" x="1090" y="474">implements</text>
-
-  <!-- Modules -->
-  <g>
-    <rect class="module app" x="530" y="32" width="300" height="60"/>
-    <text class="label" x="680" y="68">Application</text>
-  </g>
-  <g>
-    <rect class="module layer" x="530" y="132" width="300" height="60"/>
-    <text class="label" x="680" y="168">Presentation</text>
-    <text class="sub" x="680" y="184">UI, ViewModels, Navigation</text>
-  </g>
-  <g>
-    <rect class="module layer" x="530" y="232" width="300" height="60"/>
-    <text class="label" x="680" y="268">Data</text>
-    <text class="sub" x="680" y="284">Repositories, Mappers</text>
-  </g>
-  <g>
-    <rect class="module layer" x="530" y="332" width="300" height="60"/>
-    <text class="label" x="680" y="368">Domain</text>
-    <text class="sub" x="680" y="384">Use Cases, Interfaces, Models</text>
-  </g>
-
-  <g>
-    <rect class="module implementation" x="20" y="132" width="210" height="60"/>
-    <text class="label" x="125" y="168">Network: Retrofit</text>
-  </g>
-  <g>
-    <rect class="module implementation" x="280" y="132" width="210" height="60"/>
-    <text class="label" x="385" y="168">Network: Ktor</text>
-  </g>
-  <g>
-    <rect class="module contract" x="80" y="352" width="280" height="60"/>
-    <text class="label" x="220" y="378">Network Contract</text>
-    <text class="sub" x="220" y="396">DTOs, Remote Data Sources</text>
-  </g>
-
-  <g>
-    <rect class="module contract" x="980" y="232" width="260" height="60"/>
-    <text class="label" x="1110" y="268">Common</text>
-  </g>
-  <g>
-    <rect class="module support" x="900" y="352" width="180" height="60"/>
-    <text class="label" x="990" y="388">Analytics</text>
-  </g>
-  <g>
-    <rect class="module support" x="1090" y="352" width="180" height="60"/>
-    <text class="label" x="1180" y="388">Logging</text>
-  </g>
-
-  <g>
-    <rect class="module implementation" x="820" y="132" width="220" height="60"/>
-    <text class="label" x="930" y="168">Storage: Room DB</text>
-  </g>
-  <g>
-    <rect class="module implementation" x="1060" y="132" width="220" height="60"/>
-    <text class="label" x="1170" y="158">Storage: SQLDelight</text>
-    <text class="sub" x="1170" y="178">Hilt bindings</text>
-  </g>
-  <g>
-    <rect class="module implementation" x="1120" y="452" width="210" height="60"/>
-    <text class="label" x="1225" y="488">SQLDelight</text>
-  </g>
-  <g>
-    <rect class="module contract" x="800" y="452" width="260" height="60"/>
-    <text class="label" x="930" y="488">Storage Contract</text>
-  </g>
-
-  <text class="note" x="36" y="548">Arrows point from each module to its dependencies.</text>
-  <text class="note" x="36" y="570">The app selects one network and one storage implementation through NETWORK_IMPL and STORAGE_IMPL.</text>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 16.1.2 (20261121.0218)
+ -->
+<!-- Title: SpacexAPI Pages: 1 -->
+<svg width="1100pt" height="601pt"
+ viewBox="0.00 0.00 1100.00 601.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(25.2 575.36)">
+<title>SpacexAPI</title>
+<polygon fill="white" stroke="none" points="-25.2,25.2 -25.2,-575.36 1074.39,-575.36 1074.39,25.2 -25.2,25.2"/>
+<text xml:space="preserve" text-anchor="start" x="327.35" y="-526.26" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="22.00" fill="#172b3d">Android Gradle module dependencies</text>
+<text xml:space="preserve" text-anchor="start" x="281.6" y="-514.71" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#172b3d">Application selects one network and one storage implementation. Domain is shared by both branches.</text>
+<!-- app -->
+<g id="node1" class="node">
+<title>app</title>
+<path fill="#c7d2fe" stroke="#39536b" stroke-width="1.4" d="M218.4,-372.58C218.4,-372.58 12,-372.58 12,-372.58 6,-372.58 0,-366.58 0,-360.58 0,-360.58 0,-348.58 0,-348.58 0,-342.58 6,-336.58 12,-336.58 12,-336.58 218.4,-336.58 218.4,-336.58 224.4,-336.58 230.4,-342.58 230.4,-348.58 230.4,-348.58 230.4,-360.58 230.4,-360.58 230.4,-366.58 224.4,-372.58 218.4,-372.58"/>
+<text xml:space="preserve" text-anchor="middle" x="115.2" y="-348.98" font-family="Helvetica,sans-Serif" font-size="13.00">Application</text>
+</g>
+<!-- presentation -->
+<g id="node2" class="node">
+<title>presentation</title>
+<path fill="#dbeafe" stroke="#39536b" stroke-width="1.4" d="M481.58,-439.16C481.58,-439.16 310.4,-439.16 310.4,-439.16 304.4,-439.16 298.4,-433.16 298.4,-427.16 298.4,-427.16 298.4,-404 298.4,-404 298.4,-398 304.4,-392 310.4,-392 310.4,-392 481.58,-392 481.58,-392 487.58,-392 493.58,-398 493.58,-404 493.58,-404 493.58,-427.16 493.58,-427.16 493.58,-433.16 487.58,-439.16 481.58,-439.16"/>
+<text xml:space="preserve" text-anchor="middle" x="395.99" y="-416.73" font-family="Helvetica,sans-Serif" font-size="13.00">Presentation</text>
+<text xml:space="preserve" text-anchor="middle" x="395.99" y="-403.23" font-family="Helvetica,sans-Serif" font-size="13.00">UI, ViewModels, Navigation</text>
+</g>
+<!-- app&#45;&gt;presentation -->
+<g id="edge1" class="edge">
+<title>app&#45;&gt;presentation</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M230.98,-359.08C271.09,-359.08 306.19,-359.08 306.19,-359.08 306.19,-359.08 306.19,-381.85 306.19,-381.85"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="303.57,-381.85 306.19,-389.35 308.82,-381.85 303.57,-381.85"/>
+</g>
+<!-- data -->
+<g id="node7" class="node">
+<title>data</title>
+<path fill="#dbeafe" stroke="#39536b" stroke-width="1.4" d="M466.96,-344.16C466.96,-344.16 325.02,-344.16 325.02,-344.16 319.02,-344.16 313.02,-338.16 313.02,-332.16 313.02,-332.16 313.02,-309 313.02,-309 313.02,-303 319.02,-297 325.02,-297 325.02,-297 466.96,-297 466.96,-297 472.96,-297 478.96,-303 478.96,-309 478.96,-309 478.96,-332.16 478.96,-332.16 478.96,-338.16 472.96,-344.16 466.96,-344.16"/>
+<text xml:space="preserve" text-anchor="middle" x="395.99" y="-321.73" font-family="Helvetica,sans-Serif" font-size="13.00">Data</text>
+<text xml:space="preserve" text-anchor="middle" x="395.99" y="-308.23" font-family="Helvetica,sans-Serif" font-size="13.00">Repositories, Mappers</text>
+</g>
+<!-- app&#45;&gt;data -->
+<g id="edge2" class="edge">
+<title>app&#45;&gt;data</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M231.03,-340.37C231.03,-340.37 302.81,-340.37 302.81,-340.37"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="302.81,-343 310.31,-340.37 302.81,-337.75 302.81,-343"/>
+</g>
+<!-- presentationDomain -->
+<g id="node3" class="node">
+<title>presentationDomain</title>
+<path fill="#dbeafe" stroke="#39536b" stroke-width="1.4" d="M1037.19,-509.16C1037.19,-509.16 846.51,-509.16 846.51,-509.16 840.51,-509.16 834.51,-503.16 834.51,-497.16 834.51,-497.16 834.51,-474 834.51,-474 834.51,-468 840.51,-462 846.51,-462 846.51,-462 1037.19,-462 1037.19,-462 1043.19,-462 1049.19,-468 1049.19,-474 1049.19,-474 1049.19,-497.16 1049.19,-497.16 1049.19,-503.16 1043.19,-509.16 1037.19,-509.16"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-486.73" font-family="Helvetica,sans-Serif" font-size="13.00">Domain</text>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-473.23" font-family="Helvetica,sans-Serif" font-size="13.00">Use Cases, Interfaces, Models</text>
+</g>
+<!-- presentation&#45;&gt;presentationDomain -->
+<g id="edge3" class="edge">
+<title>presentation&#45;&gt;presentationDomain</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M396.19,-439.67C396.19,-459.92 396.19,-485.58 396.19,-485.58 396.19,-485.58 824.27,-485.58 824.27,-485.58"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="824.27,-488.21 831.77,-485.58 824.27,-482.96 824.27,-488.21"/>
+</g>
+<!-- common -->
+<g id="node4" class="node">
+<title>common</title>
+<path fill="#e0f2fe" stroke="#39536b" stroke-width="1.4" d="M694.51,-433.58C694.51,-433.58 633.58,-433.58 633.58,-433.58 627.58,-433.58 621.58,-427.58 621.58,-421.58 621.58,-421.58 621.58,-409.58 621.58,-409.58 621.58,-403.58 627.58,-397.58 633.58,-397.58 633.58,-397.58 694.51,-397.58 694.51,-397.58 700.51,-397.58 706.51,-403.58 706.51,-409.58 706.51,-409.58 706.51,-421.58 706.51,-421.58 706.51,-427.58 700.51,-433.58 694.51,-433.58"/>
+<text xml:space="preserve" text-anchor="middle" x="664.05" y="-409.98" font-family="Helvetica,sans-Serif" font-size="13.00">Common</text>
+</g>
+<!-- presentation&#45;&gt;common -->
+<g id="edge4" class="edge">
+<title>presentation&#45;&gt;common</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M493.9,-415.58C493.9,-415.58 611.22,-415.58 611.22,-415.58"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="611.22,-418.21 618.72,-415.58 611.22,-412.96 611.22,-418.21"/>
+</g>
+<!-- analytics -->
+<g id="node5" class="node">
+<title>analytics</title>
+<path fill="#f1f5f9" stroke="#39536b" stroke-width="1.4" d="M972.69,-439.58C972.69,-439.58 911.01,-439.58 911.01,-439.58 905.01,-439.58 899.01,-433.58 899.01,-427.58 899.01,-427.58 899.01,-415.58 899.01,-415.58 899.01,-409.58 905.01,-403.58 911.01,-403.58 911.01,-403.58 972.69,-403.58 972.69,-403.58 978.69,-403.58 984.69,-409.58 984.69,-415.58 984.69,-415.58 984.69,-427.58 984.69,-427.58 984.69,-433.58 978.69,-439.58 972.69,-439.58"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-415.98" font-family="Helvetica,sans-Serif" font-size="13.00">Analytics</text>
+</g>
+<!-- common&#45;&gt;analytics -->
+<g id="edge5" class="edge">
+<title>common&#45;&gt;analytics</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M707.15,-418.58C707.15,-418.58 888.88,-418.58 888.88,-418.58"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="888.88,-421.21 896.38,-418.58 888.88,-415.96 888.88,-421.21"/>
+</g>
+<!-- logger -->
+<g id="node6" class="node">
+<title>logger</title>
+<path fill="#f1f5f9" stroke="#39536b" stroke-width="1.4" d="M969.69,-381.58C969.69,-381.58 914.01,-381.58 914.01,-381.58 908.01,-381.58 902.01,-375.58 902.01,-369.58 902.01,-369.58 902.01,-357.58 902.01,-357.58 902.01,-351.58 908.01,-345.58 914.01,-345.58 914.01,-345.58 969.69,-345.58 969.69,-345.58 975.69,-345.58 981.69,-351.58 981.69,-357.58 981.69,-357.58 981.69,-369.58 981.69,-369.58 981.69,-375.58 975.69,-381.58 969.69,-381.58"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-357.98" font-family="Helvetica,sans-Serif" font-size="13.00">Logging</text>
+</g>
+<!-- common&#45;&gt;logger -->
+<g id="edge6" class="edge">
+<title>common&#45;&gt;logger</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M664.19,-397.23C664.19,-387.32 664.19,-377.08 664.19,-377.08 664.19,-377.08 891.71,-377.08 891.71,-377.08"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="891.71,-379.71 899.21,-377.08 891.71,-374.46 891.71,-379.71"/>
+</g>
+<!-- dataDomain -->
+<g id="node8" class="node">
+<title>dataDomain</title>
+<path fill="#dbeafe" stroke="#39536b" stroke-width="1.4" d="M1037.19,-323.16C1037.19,-323.16 846.51,-323.16 846.51,-323.16 840.51,-323.16 834.51,-317.16 834.51,-311.16 834.51,-311.16 834.51,-288 834.51,-288 834.51,-282 840.51,-276 846.51,-276 846.51,-276 1037.19,-276 1037.19,-276 1043.19,-276 1049.19,-282 1049.19,-288 1049.19,-288 1049.19,-311.16 1049.19,-311.16 1049.19,-317.16 1043.19,-323.16 1037.19,-323.16"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-300.73" font-family="Helvetica,sans-Serif" font-size="13.00">Domain</text>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-287.23" font-family="Helvetica,sans-Serif" font-size="13.00">Use Cases, Interfaces, Models</text>
+</g>
+<!-- data&#45;&gt;dataDomain -->
+<g id="edge7" class="edge">
+<title>data&#45;&gt;dataDomain</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M479.42,-333.66C614.76,-333.66 867.19,-333.66 867.19,-333.66 867.19,-333.66 867.19,-332.66 867.19,-332.66"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="869.82,-333.39 867.19,-325.89 864.57,-333.39 869.82,-333.39"/>
+</g>
+<!-- network -->
+<g id="node9" class="node">
+<title>network</title>
+<path fill="#e0f2fe" stroke="#39536b" stroke-width="1.4" d="M754.51,-116.16C754.51,-116.16 573.58,-116.16 573.58,-116.16 567.58,-116.16 561.58,-110.16 561.58,-104.16 561.58,-104.16 561.58,-81 561.58,-81 561.58,-75 567.58,-69 573.58,-69 573.58,-69 754.51,-69 754.51,-69 760.51,-69 766.51,-75 766.51,-81 766.51,-81 766.51,-104.16 766.51,-104.16 766.51,-110.16 760.51,-116.16 754.51,-116.16"/>
+<text xml:space="preserve" text-anchor="middle" x="664.05" y="-93.73" font-family="Helvetica,sans-Serif" font-size="13.00">Network Contract</text>
+<text xml:space="preserve" text-anchor="middle" x="664.05" y="-80.23" font-family="Helvetica,sans-Serif" font-size="13.00">DTOs, Remote Data Sources</text>
+</g>
+<!-- data&#45;&gt;network -->
+<g id="edge9" class="edge">
+<title>data&#45;&gt;network</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M479.56,-305.72C526.27,-305.72 575.19,-305.72 575.19,-305.72 575.19,-305.72 575.19,-126.39 575.19,-126.39"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="577.82,-126.39 575.19,-118.89 572.57,-126.39 577.82,-126.39"/>
+</g>
+<!-- storage -->
+<g id="node12" class="node">
+<title>storage</title>
+<path fill="#e0f2fe" stroke="#39536b" stroke-width="1.4" d="M726.76,-323.16C726.76,-323.16 601.33,-323.16 601.33,-323.16 595.33,-323.16 589.33,-317.16 589.33,-311.16 589.33,-311.16 589.33,-288 589.33,-288 589.33,-282 595.33,-276 601.33,-276 601.33,-276 726.76,-276 726.76,-276 732.76,-276 738.76,-282 738.76,-288 738.76,-288 738.76,-311.16 738.76,-311.16 738.76,-317.16 732.76,-323.16 726.76,-323.16"/>
+<text xml:space="preserve" text-anchor="middle" x="664.05" y="-300.73" font-family="Helvetica,sans-Serif" font-size="13.00">Storage Contract</text>
+<text xml:space="preserve" text-anchor="middle" x="664.05" y="-287.23" font-family="Helvetica,sans-Serif" font-size="13.00">Local Data Sources</text>
+</g>
+<!-- data&#45;&gt;storage -->
+<g id="edge8" class="edge">
+<title>data&#45;&gt;storage</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M479.33,-314.44C479.33,-314.44 579.17,-314.44 579.17,-314.44"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="579.17,-317.07 586.67,-314.44 579.17,-311.82 579.17,-317.07"/>
+</g>
+<!-- networkRetrofit -->
+<g id="node10" class="node">
+<title>networkRetrofit</title>
+<path fill="#ecfccb" stroke="#39536b" stroke-width="1.4" d="M1021.44,-116.16C1021.44,-116.16 862.26,-116.16 862.26,-116.16 856.26,-116.16 850.26,-110.16 850.26,-104.16 850.26,-104.16 850.26,-81 850.26,-81 850.26,-75 856.26,-69 862.26,-69 862.26,-69 1021.44,-69 1021.44,-69 1027.44,-69 1033.44,-75 1033.44,-81 1033.44,-81 1033.44,-104.16 1033.44,-104.16 1033.44,-110.16 1027.44,-116.16 1021.44,-116.16"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-93.73" font-family="Helvetica,sans-Serif" font-size="13.00">Network: Retrofit</text>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-80.23" font-family="Helvetica,sans-Serif" font-size="13.00">NETWORK_IMPL=retrofit</text>
+</g>
+<!-- network&#45;&gt;networkRetrofit -->
+<g id="edge11" class="edge">
+<title>network&#45;&gt;networkRetrofit</title>
+<path fill="none" stroke="#65a30d" stroke-width="1.5" d="M776.86,-92.58C776.86,-92.58 849.96,-92.58 849.96,-92.58"/>
+<polygon fill="#65a30d" stroke="#65a30d" stroke-width="1.5" points="776.86,-89.96 769.36,-92.58 776.86,-95.21 776.86,-89.96"/>
+</g>
+<!-- networkKtor -->
+<g id="node11" class="node">
+<title>networkKtor</title>
+<path fill="#ecfccb" stroke="#39536b" stroke-width="1.4" d="M1013.57,-47.16C1013.57,-47.16 870.13,-47.16 870.13,-47.16 864.13,-47.16 858.13,-41.16 858.13,-35.16 858.13,-35.16 858.13,-12 858.13,-12 858.13,-6 864.13,0 870.13,0 870.13,0 1013.57,0 1013.57,0 1019.57,0 1025.57,-6 1025.57,-12 1025.57,-12 1025.57,-35.16 1025.57,-35.16 1025.57,-41.16 1019.57,-47.16 1013.57,-47.16"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-24.73" font-family="Helvetica,sans-Serif" font-size="13.00">Network: Ktor</text>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-11.23" font-family="Helvetica,sans-Serif" font-size="13.00">NETWORK_IMPL=ktor</text>
+</g>
+<!-- network&#45;&gt;networkKtor -->
+<g id="edge12" class="edge">
+<title>network&#45;&gt;networkKtor</title>
+<path fill="none" stroke="#65a30d" stroke-width="1.5" d="M664.19,-58.68C664.19,-58.68 664.19,-23.58 664.19,-23.58 664.19,-23.58 776.07,-23.58 857.79,-23.58"/>
+<polygon fill="#65a30d" stroke="#65a30d" stroke-width="1.5" points="661.57,-58.68 664.19,-66.18 666.82,-58.68 661.57,-58.68"/>
+</g>
+<!-- storage&#45;&gt;dataDomain -->
+<g id="edge10" class="edge">
+<title>storage&#45;&gt;dataDomain</title>
+<path fill="none" stroke="#526579" stroke-width="1.5" d="M739.22,-299.58C739.22,-299.58 824.25,-299.58 824.25,-299.58"/>
+<polygon fill="#526579" stroke="#526579" stroke-width="1.5" points="824.25,-302.21 831.75,-299.58 824.25,-296.96 824.25,-302.21"/>
+</g>
+<!-- storageRoomdb -->
+<g id="node13" class="node">
+<title>storageRoomdb</title>
+<path fill="#ecfccb" stroke="#39536b" stroke-width="1.4" d="M1015.44,-254.16C1015.44,-254.16 868.26,-254.16 868.26,-254.16 862.26,-254.16 856.26,-248.16 856.26,-242.16 856.26,-242.16 856.26,-219 856.26,-219 856.26,-213 862.26,-207 868.26,-207 868.26,-207 1015.44,-207 1015.44,-207 1021.44,-207 1027.44,-213 1027.44,-219 1027.44,-219 1027.44,-242.16 1027.44,-242.16 1027.44,-248.16 1021.44,-254.16 1015.44,-254.16"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-231.73" font-family="Helvetica,sans-Serif" font-size="13.00">Storage: Room DB</text>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-218.23" font-family="Helvetica,sans-Serif" font-size="13.00">STORAGE_IMPL=room</text>
+</g>
+<!-- storage&#45;&gt;storageRoomdb -->
+<g id="edge13" class="edge">
+<title>storage&#45;&gt;storageRoomdb</title>
+<path fill="none" stroke="#65a30d" stroke-width="1.5" d="M689.19,-265.68C689.19,-265.68 689.19,-230.58 689.19,-230.58 689.19,-230.58 782.41,-230.58 855.61,-230.58"/>
+<polygon fill="#65a30d" stroke="#65a30d" stroke-width="1.5" points="686.57,-265.68 689.19,-273.18 691.82,-265.68 686.57,-265.68"/>
+</g>
+<!-- storageSqldelight -->
+<g id="node14" class="node">
+<title>storageSqldelight</title>
+<path fill="#ecfccb" stroke="#39536b" stroke-width="1.4" d="M1028.94,-185.16C1028.94,-185.16 854.76,-185.16 854.76,-185.16 848.76,-185.16 842.76,-179.16 842.76,-173.16 842.76,-173.16 842.76,-150 842.76,-150 842.76,-144 848.76,-138 854.76,-138 854.76,-138 1028.94,-138 1028.94,-138 1034.94,-138 1040.94,-144 1040.94,-150 1040.94,-150 1040.94,-173.16 1040.94,-173.16 1040.94,-179.16 1034.94,-185.16 1028.94,-185.16"/>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-162.73" font-family="Helvetica,sans-Serif" font-size="13.00">Storage: SQLDelight</text>
+<text xml:space="preserve" text-anchor="middle" x="941.85" y="-149.23" font-family="Helvetica,sans-Serif" font-size="13.00">STORAGE_IMPL=sqldelight</text>
+</g>
+<!-- storage&#45;&gt;storageSqldelight -->
+<g id="edge14" class="edge">
+<title>storage&#45;&gt;storageSqldelight</title>
+<path fill="none" stroke="#65a30d" stroke-width="1.5" d="M639.19,-265.77C639.19,-265.77 639.19,-161.58 639.19,-161.58 639.19,-161.58 754.11,-161.58 842.33,-161.58"/>
+<polygon fill="#65a30d" stroke="#65a30d" stroke-width="1.5" points="636.57,-265.77 639.19,-273.27 641.82,-265.77 636.57,-265.77"/>
+</g>
+</g>
 </svg>

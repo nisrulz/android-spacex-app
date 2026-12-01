@@ -87,20 +87,32 @@ Android app
 
 ### Module dependencies
 
+The dependency rule points inward: outer layers depend on inner layers, never
+the other way around.
+
+```text
+Application
+├── Presentation ──> Domain
+│        └─────────> Common ──> Analytics, Logging
+└── Data ──────────> Domain
+         ├─────────> Network Contract <── Retrofit, Ktor
+         └─────────> Storage Contract <── Room, SQLDelight
+                              └────────> Domain
 ```
-app → presentation → data → domain
-                      ↓         ↑
-                 core/network
-                 core/network-retrofit
-                 core/network-ktor
-                 core/storage
-                 core/storage-roomdb
-                 core/storage-sqldelight
-                 core/storage-sqldelight-hilt
-                 core/common
-                 core/analytics
-                 core/logger
-```
+
+- `app` is the composition root. It depends on `presentation`, `data`, and one
+  network implementation and one storage implementation.
+- `presentation -> domain` and `presentation -> core/common`.
+- `data -> domain`, `data -> core/network`, and `data -> core/storage`.
+- `core/storage -> domain`.
+- `core/common -> core/analytics` and `core/common -> core/logger`.
+- `core/network-retrofit` and `core/network-ktor` implement `core/network`.
+- `core/storage-roomdb` implements `core/storage`.
+- `core/storage-sqldelight-hilt` binds `core/storage-sqldelight`, which
+  implements `core/storage`.
+
+`presentation` does not depend on `data`. The app wires the repository
+implementations through Hilt.
 
 ### Dependency Graph
 
@@ -160,7 +172,7 @@ app → presentation → data → domain
 ## App Pattern Highlights
 
 - Cached paging — successful network pages are persisted locally and used as fallback when a page request fails
-- [Clean Architecture](https://developer.android.com/topic/architecture) — `domain/` → `data/` → `presentation/` layers
+- [Clean Architecture](https://developer.android.com/topic/architecture) — `presentation/` and `data/` both depend on `domain/`
 - [Repository Pattern](https://developer.android.com/topic/architecture/data-layer) — `data/` implements `domain/` interfaces
 - [Use Cases](https://developer.android.com/topic/architecture/domain-layer) — single-responsibility interactors in `domain/`
 - [Dependency Injection](https://developer.android.com/training/dependency-injection) — constructor injection via Hilt

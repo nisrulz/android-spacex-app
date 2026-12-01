@@ -1,7 +1,7 @@
 package com.nisrulz.example.spacexapi.data.di
 
 import android.content.Context
-import com.nisrulz.example.spacexapi.common.contract.utils.NetworkUtils
+import com.nisrulz.example.spacexapi.network.util.NetworkUtils
 import com.nisrulz.example.spacexapi.data.repository.LaunchesRepositoryImpl
 import com.nisrulz.example.spacexapi.data.repository.RocketsRepositoryImpl
 import com.nisrulz.example.spacexapi.domain.repository.LaunchesRepository

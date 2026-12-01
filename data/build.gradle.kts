@@ -30,7 +30,6 @@ dependencies {
     api(projects.domain)
     implementation(projects.core.network)
     implementation(projects.core.storage)
-    implementation(projects.core.common)
 
     // Lifecycle
     implementation(libs.lifecycle.viewmodel.ktx)

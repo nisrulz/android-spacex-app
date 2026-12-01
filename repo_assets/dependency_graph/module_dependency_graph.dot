@@ -1,53 +1,144 @@
-# Android Gradle modules. App selects one network and storage implementation.
+digraph SpacexAPI {
+    /*
+     * Dependency tree:
+     *
+     * Application
+     * ├── Presentation ──> Domain
+     * │        └─────────> Common ──> Analytics, Logging
+     * └── Data ──────────> Domain
+     *          ├─────────> Network Contract <── Retrofit, Ktor
+     *          └─────────> Storage Contract <── Room, SQLDelight
+     *                               └────────> Domain
+     *
+     * Domain is shared by both branches. It is drawn once per branch so
+     * every path stays horizontal and no arrows cross.
+     */
 
-digraph {
-    rankdir=TB
-    node [fillcolor=lightblue shape=box3d style=filled]
-    graph [splines=polyline]
+    // ---------------------------------------------------------------
+    // Graph defaults
+    // ---------------------------------------------------------------
+    graph [
+        rankdir=LR
+        splines=ortho
+        nodesep=0.3
+        ranksep=0.95
+        pad=0.35
+        bgcolor="white"
+        label=<<B>Android Gradle module dependencies</B><BR/><FONT POINT-SIZE="11">Application selects one network and one storage implementation. Domain is shared by both branches.</FONT>>
+        labelloc=t
+        labeljust=c
+        fontname="Helvetica"
+        fontsize=22
+        fontcolor="#172b3d"
+    ]
+    node [
+        shape=box
+        style="rounded,filled"
+        fontname="Helvetica"
+        fontsize=13
+        color="#39536b"
+        penwidth=1.4
+        margin="0.22,0.14"
+    ]
+    edge [
+        color="#526579"
+        penwidth=1.5
+        arrowsize=0.75
+    ]
 
-    // Application layers
-    "app" [label="Application"]
-    "presentation" [label="Presentation (UI, ViewModels, Navigation)"]
-    "data" [label="Data (Repositories, Mappers)"]
-    "domain" [label="Domain (Use Cases, Interfaces, Models)"]
+    // ---------------------------------------------------------------
+    // Application
+    // ---------------------------------------------------------------
+    app [label="Application", fillcolor="#c7d2fe", width=3.2]
 
-    // Shared contracts and utilities
-    "core.network" [label="Network Contract (DTOs, Data Sources)"]
-    "core.storage" [label="Storage Contract"]
-    "core.common" [label="Common"]
-    "core.analytics" [label="Analytics"]
-    "core.logger" [label="Logging"]
+    // ---------------------------------------------------------------
+    // Presentation branch
+    // Presentation -> Domain
+    // Presentation -> Common -> Analytics, Logging
+    // ---------------------------------------------------------------
+    presentation [label="Presentation\nUI, ViewModels, Navigation", fillcolor="#dbeafe"]
+    presentationDomain [label="Domain\nUse Cases, Interfaces, Models", fillcolor="#dbeafe"]
+    common [label="Common", fillcolor="#e0f2fe"]
+    analytics [label="Analytics", fillcolor="#f1f5f9"]
+    logger [label="Logging", fillcolor="#f1f5f9"]
 
+    // ---------------------------------------------------------------
+    // Data branch
+    // Data -> Domain
+    // Data -> Network Contract <-- Retrofit, Ktor
+    // Data -> Storage Contract <-- Room, SQLDelight
+    // ---------------------------------------------------------------
+    data [label="Data\nRepositories, Mappers", fillcolor="#dbeafe"]
+    dataDomain [label="Domain\nUse Cases, Interfaces, Models", fillcolor="#dbeafe", group=stor]
+
+    network [label="Network Contract\nDTOs, Remote Data Sources", fillcolor="#e0f2fe"]
+    networkRetrofit [label="Network: Retrofit\nNETWORK_IMPL=retrofit", fillcolor="#ecfccb"]
+    networkKtor [label="Network: Ktor\nNETWORK_IMPL=ktor", fillcolor="#ecfccb"]
+
+    storage [label="Storage Contract\nLocal Data Sources", fillcolor="#e0f2fe", group=stor]
+    storageRoomdb [label="Storage: Room DB\nSTORAGE_IMPL=room", fillcolor="#ecfccb"]
+    storageSqldelight [label="Storage: SQLDelight\nSTORAGE_IMPL=sqldelight", fillcolor="#ecfccb"]
+
+    // ---------------------------------------------------------------
+    // Ranks (left to right, no crossing paths)
+    // ---------------------------------------------------------------
+    subgraph rank_application {
+        rank=same
+        app
+    }
+    subgraph rank_layers {
+        rank=same
+        presentation
+        data
+    }
+    subgraph rank_contracts {
+        rank=same
+        common
+        storage
+        network
+    }
+    subgraph rank_core {
+        rank=same
+        analytics
+        logger
+        presentationDomain
+        storageRoomdb
+        storageSqldelight
+        dataDomain
+        networkRetrofit
+        networkKtor
+    }
+
+    // ---------------------------------------------------------------
+    // Application
+    // ---------------------------------------------------------------
+    app -> presentation
+    app -> data
+
+    // ---------------------------------------------------------------
+    // Presentation branch
+    // ---------------------------------------------------------------
+    presentation -> presentationDomain
+    presentation -> common
+    common -> analytics
+    common -> logger
+
+    // ---------------------------------------------------------------
+    // Data branch
+    // ---------------------------------------------------------------
+    data -> dataDomain
+    data -> storage
+    data -> network
+    storage -> dataDomain
+
+    // ---------------------------------------------------------------
     // Pluggable implementations
-    "core.networkRetrofit" [label="Network: Retrofit"]
-    "core.networkKtor" [label="Network: Ktor"]
-    "core.storageRoomdb" [label="Storage: Room DB"]
-    "core.storageSqldelight" [label="Storage: SQLDelight"]
-    "core.storageSqldelightHilt" [label="Storage: SQLDelight + Hilt"]
-
-    // Application layers
-    "app" -> "presentation" [label="uses"]
-    "presentation" -> "data" [label="uses"]
-    "data" -> "domain" [label="uses"]
-
-    // Shared dependencies
-    "presentation" -> "core.common" [label="uses"]
-    "data" -> "core.common" [label="uses"]
-    "data" -> "core.network" [label="uses"]
-    "data" -> "core.storage" [label="uses"]
-    "core.storage" -> "domain" [label="uses"]
-    "core.common" -> "core.analytics" [label="uses"]
-    "core.common" -> "core.logger" [label="uses"]
-
-    // Select one implementation of each interface in the app build.
-    "app" -> "core.networkRetrofit" [label="NETWORK_IMPL=retrofit"]
-    "app" -> "core.networkKtor" [label="NETWORK_IMPL=ktor"]
-    "core.networkRetrofit" -> "core.network" [label="implements"]
-    "core.networkKtor" -> "core.network" [label="implements"]
-
-    "app" -> "core.storageRoomdb" [label="STORAGE_IMPL=room"]
-    "app" -> "core.storageSqldelightHilt" [label="STORAGE_IMPL=sqldelight"]
-    "core.storageRoomdb" -> "core.storage" [label="implements"]
-    "core.storageSqldelightHilt" -> "core.storageSqldelight" [label="binds"]
-    "core.storageSqldelight" -> "core.storage" [label="implements"]
+    // The contract stays on the left of its implementations. dir=back
+    // puts the arrowhead on the contract, so the arrow reads
+    // implementation -> contract.
+    // ---------------------------------------------------------------
+    network -> networkRetrofit [dir=back, color="#65a30d"]
+    network -> networkKtor [dir=back, color="#65a30d"]
+    storage -> storageRoomdb [dir=back, color="#65a30d"]
+    storage -> storageSqldelight [dir=back, color="#65a30d"]
 }
