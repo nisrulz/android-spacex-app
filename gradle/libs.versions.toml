@@ -31,7 +31,7 @@ compose-bom = "2026.12.00"
 
 
 #region ---- Hilt
-hilt = "2.60.1"
+hilt = "2.61"
 hiltNavigation = "1.4.0"
 hiltExt = "1.4.0"
 #endregion
