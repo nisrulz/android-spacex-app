@@ -55,7 +55,7 @@ sqldelight = "2.4.1"
 #endregion
 
 # Coil
-coil = "3.6.3"
+coil = "3.7.0"
 
 # Testing
 junit = "4.13.2"
